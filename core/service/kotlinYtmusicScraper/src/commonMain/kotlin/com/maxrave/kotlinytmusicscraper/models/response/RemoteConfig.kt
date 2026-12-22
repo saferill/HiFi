@@ -22,4 +22,14 @@ data class RemoteConfig(
     // anywhere in the file still fails the whole file, TIDAL included.
     @SerialName("promos")
     val promos: JsonElement? = null,
+    // Optional localized greeting override or special-day message from HiFi-files.
+    @SerialName("greeting")
+    val greeting: JsonElement? = null,
+    // Optional ordered list of YouTube player client names (e.g. ["WEB_REMIX", "TVHTML5", "IOS", "ANDROID"])
+    // for remote Auto-Heal fallback control without requiring an app update.
+    @SerialName("playerClients")
+    val playerClients: List<String>? = null,
+    // Optional list of live radio stations from HiFi-files to display on the Home screen.
+    @SerialName("radioStations")
+    val radioStations: JsonElement? = null,
 )

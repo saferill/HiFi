@@ -145,6 +145,25 @@ class YouTube {
     private var tidalAccessToken: String? = null
     private var tidalTokenExpiresAt: Long = 0L
 
+    /**
+     * Ordered list of player client names used by [player] for automatic stream fallback (Auto-Heal).
+     * Can be updated remotely via `playerClients` in `remote-config.json` on HiFi-files.
+     */
+    var playerClients: List<String> = listOf("WEB_REMIX", "TVHTML5", "IOS", "ANDROID")
+
+    private fun resolvePlayerClient(name: String): YouTubeClient? =
+        when (name.trim().uppercase()) {
+            "WEB_REMIX" -> WEB_REMIX
+            "TVHTML5" -> TVHTML5
+            "TVHTML5_SIMPLY", "TVHTML5_SIMPLY_EMBEDDED_PLAYER" -> YouTubeClient.TVHTML5_SIMPLY
+            "IOS" -> YouTubeClient.IOS
+            "ANDROID" -> YouTubeClient.ANDROID
+            "ANDROID_MUSIC" -> YouTubeClient.ANDROID_MUSIC
+            "WEB" -> WEB
+            "WEB_EMBEDDED", "WEB_EMBEDDED_PLAYER" -> YouTubeClient.WEB_EMBEDDED
+            else -> null
+        }
+
     var cookiePath: Path?
         get() = ytMusic.cookiePath
         set(value) {
@@ -1505,25 +1524,51 @@ class YouTube {
                     }.joinToString("")
 
             var decodedSigResponse: PlayerResponse? = null
-            val tempRes =
-                ytMusic
+            val candidateClients =
+                playerClients
+                    .mapNotNull(::resolvePlayerClient)
+                    .distinct()
+                    .ifEmpty { listOf(WEB_REMIX, TVHTML5, YouTubeClient.IOS, YouTubeClient.ANDROID) }
+            val sigTimestamp =
+                run {
+                    val today = Clock.System.todayIn(TimeZone.UTC)
+                    val epoch =
+                        Instant
+                            .fromEpochSeconds(0)
+                            .toLocalDateTime(TimeZone.UTC)
+                            .date
+                    epoch.daysUntil(today)
+                }
+            var lastPlayerResponse: PlayerResponse? = null
+            for (client in candidateClients) {
+                val res =
+                    runCatching {
+                        ytMusic
+                            .player(
+                                client,
+                                videoId,
+                                playlistId,
+                                cpn,
+                                signatureTimestamp = sigTimestamp,
+                            ).body<PlayerResponse>()
+                    }.getOrNull() ?: continue
+                lastPlayerResponse = res
+                if (res.videoDetails?.isLive == true || res.playabilityStatus.status == "OK") {
+                    break
+                }
+                Logger.w(TAG, "Auto-Heal: client ${client.clientName} returned ${res.playabilityStatus.status}, trying next client")
+            }
+            val rawRes =
+                lastPlayerResponse ?: ytMusic
                     .player(
                         WEB_REMIX,
                         videoId,
                         playlistId,
                         cpn,
-                        signatureTimestamp =
-                            run {
-                                val today = Clock.System.todayIn(TimeZone.UTC)
-                                val epoch =
-                                    Instant
-                                        .fromEpochSeconds(0)
-                                        .toLocalDateTime(TimeZone.UTC)
-                                        .date
-                                epoch.daysUntil(today)
-                            },
+                        signatureTimestamp = sigTimestamp,
                     ).body<PlayerResponse>()
-                    .let {
+            val tempRes =
+                rawRes.let {
                         val fexp =
                             it.streamingData
                                 ?.serverAbrStreamingUrl
@@ -2154,7 +2199,8 @@ class YouTube {
 
     suspend fun getHiFiChart() =
         runCatching {
-            ytMusic.getHiFiChart().body<HiFiChartResponse>()
+            val text = ytMusic.getHiFiChart().bodyAsText()
+            ytMusic.normalJson.decodeFromString(HiFiChartResponse.serializer(), text)
         }
 
     /**
