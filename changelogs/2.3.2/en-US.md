@@ -8,3 +8,4 @@ HiFi v2.3.2 delivers the new Cached songs auto-playlist on Android, a redesigned
 - **Live Stream Indicators:** Added a clear `LIVE` badge on song rows, quick picks, and search suggestions, while disabling offline download actions for live streams.
 - **Login WebView Stability:** Initialized the login WebView off the main thread to prevent ANRs, deferred cookie clearing until ready, and added a Retry option if the renderer process terminates.
 - **Now Playing & Community:** Added YouTube Dislike integration to the Now Playing sheet, improved Radio/Mix playback labels, fixed third-party libraries ProGuard rules, and added the official Discord community link in Credits.
+

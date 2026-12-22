@@ -5,3 +5,4 @@ HiFi v2.3.2:
 - Fixed login WebView ANR by initializing off the main thread and offering Retry on renderer crash
 - Added YouTube Dislike integration to the Now Playing sheet and improved Radio/Mix indicators
 - Added official Discord community link and updated third-party library credits
+

@@ -5,3 +5,4 @@ HiFi v2.3.2:
 - Memperbaiki ANR WebView saat login dengan inisialisasi di luar main thread serta tombol Coba Lagi
 - Menambahkan integrasi YouTube Dislike di halaman Now Playing serta indikator Radio/Mix
 - Menambahkan tautan komunitas Discord resmi dan memperbarui halaman kredit pustaka pihak ketiga
+

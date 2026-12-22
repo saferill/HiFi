@@ -1,0 +1,6 @@
+HiFi v2.3.3:
+- Konfigurasi remote dan stasiun radio live via HiFi-files
+- Lirik tersinkronisasi via HiFi-lyrics & pencocokan LRCLIB berbasis skor judul
+- Mode tema AMOLED hitam murni
+- Perbaikan audio focus Android 15, panggilan & auto-backup
+- Pemulihan pencarian metadata Tidal serta perbaikan Android Lint & crash teks

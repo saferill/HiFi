@@ -1,0 +1,6 @@
+HiFi v2.3.3:
+- Remote configuration and live radio stations via HiFi-files
+- Community synced lyrics via HiFi-lyrics & title-scored LRCLIB matching
+- Pure black AMOLED theme mode
+- Android 15 audio focus, call-aware playback & allowBackup fixes
+- Restored Tidal metadata search & Android Lint / Indonesian format-string crash fixes

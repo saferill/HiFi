@@ -8,3 +8,4 @@ Pembaruan HiFi v2.3.2 menghadirkan playlist otomatis lagu tersimpan (Cached) di 
 - **Indikator Siaran Langsung (LIVE):** Menampilkan badge `LIVE` pada baris lagu, quick picks, dan saran pencarian, serta menonaktifkan tombol unduh untuk siaran langsung.
 - **Perbaikan Stabilitas Login WebView:** Memindahkan inisialisasi WebView keluar dari main thread untuk mencegah ANR (not responding) dan menyediakan tombol Coba Lagi jika renderer berhenti.
 - **Layar Pemutar & Komunitas:** Menambahkan fitur YouTube Dislike di lembar Now Playing, memperjelas indikator Radio/Mix, memperbaiki tampilan pustaka pihak ketiga di Pengaturan, dan menambahkan tautan Discord resmi di halaman Kredit.
+
