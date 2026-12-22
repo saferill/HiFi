@@ -21,6 +21,7 @@ import org.HiFi.lyrics.models.response.LyricsResponse
 import org.HiFi.lyrics.models.response.TranslatedLyricsResponse
 import org.HiFi.lyrics.parser.parseSyncedLyrics
 import org.HiFi.lyrics.parser.parseUnsyncedLyrics
+import com.maxrave.domain.utils.trackMatchScore
 import kotlin.math.abs
 
 private const val TAG = "HiFiLyricsClient"
@@ -34,7 +35,7 @@ class HiFiLyricsApiException(
 class HiFiLyricsClient {
     private val algorithm = ""
 
-    private val hmacService = Hmac("HmacSHA256", "HiFi-lyrics")
+    private val hmacService = Hmac("HmacSHA256", "simpmusic-lyrics")
     private val lyricsService = HiFiLyrics()
     private var insertingLyrics: Pair<String?, Boolean> = (null to false)
     private val isInsertingLyrics: Boolean
@@ -48,6 +49,9 @@ class HiFiLyricsClient {
 
     suspend fun getLyrics(videoId: String): Result<List<LyricsResponse>> =
         runCatching {
+            if (!HiFiLyrics.isValidYouTubeVideoId(videoId)) {
+                throw IllegalArgumentException("Invalid YouTube videoId: $videoId")
+            }
             lyricsService.findLyricsByVideoId(videoId).bodyOrThrow<List<LyricsResponse>>()
         }
 
@@ -56,6 +60,9 @@ class HiFiLyricsClient {
         language: String,
     ): Result<TranslatedLyricsResponse> =
         runCatching {
+            if (!HiFiLyrics.isValidYouTubeVideoId(videoId)) {
+                throw IllegalArgumentException("Invalid YouTube videoId: $videoId")
+            }
             if (language.length != 2) {
                 throw IllegalArgumentException("Language code must be a 2-letter code")
             }
@@ -129,22 +136,22 @@ class HiFiLyricsClient {
                     q_track = q_track,
                     q_artist = q_artist,
                 ).body<List<LrclibObject>>()
-        val lrclibObject: LrclibObject? =
-            if (duration != null) {
-                rs.find { abs(it.duration.toInt() - duration) <= 10 }
-            } else {
-                rs.firstOrNull()
-            }
+        val lrclibObject: LrclibObject? = selectLrclibLyricsRecord(rs, duration, q_track, q_artist)
         if (lrclibObject != null) {
             val syncedLyrics = lrclibObject.syncedLyrics
             val plainLyrics = lrclibObject.plainLyrics
-            if (!syncedLyrics.isNullOrEmpty()) {
-                parseSyncedLyrics(syncedLyrics)
-            } else if (!plainLyrics.isNullOrEmpty()) {
-                parseUnsyncedLyrics(plainLyrics)
-            } else {
-                null
-            }
+            val parsedSynced =
+                if (!syncedLyrics.isNullOrBlank()) {
+                    parseSyncedLyrics(syncedLyrics).takeIf { !it.lyrics?.lines.isNullOrEmpty() }
+                } else {
+                    null
+                }
+            parsedSynced
+                ?: if (!plainLyrics.isNullOrBlank()) {
+                    parseUnsyncedLyrics(plainLyrics)
+                } else {
+                    null
+                }
         } else {
             null
         }
@@ -298,18 +305,53 @@ class HiFiLyricsClient {
         } else {
             tooManyRequest = false
         }
-        try {
-            val data = body<BaseResponse<T>>()
-            if (data.error != null) {
-                val error = data.error
-                val message = "Error response: ${error.reason} (code: ${error.code})"
-                // 404 is the normal answer for a song nobody has added lyrics for, not a failure.
-                if (error.code == 404) Logger.d(TAG, message) else Logger.e(TAG, message)
-                throw HiFiLyricsApiException(error.code, message)
+        if (this.status.value !in 200..299) {
+            val parsedError = runCatching { body<BaseResponse<T>>().error }.getOrNull()
+            if (parsedError != null) {
+                val message = "Error response: ${parsedError.reason} (code: ${parsedError.code})"
+                if (parsedError.code == 404) Logger.d(TAG, message) else Logger.e(TAG, message)
+                throw HiFiLyricsApiException(parsedError.code, message)
             }
-            return data.data ?: throw Exception("Response data is null")
-        } catch (e: Exception) {
-            throw e
+            val code = this.status.value
+            val message = "HTTP $code: ${this.status.description}"
+            if (code == 404) Logger.d(TAG, message) else Logger.e(TAG, message)
+            throw HiFiLyricsApiException(code, message)
         }
+        val data = body<BaseResponse<T>>()
+        if (data.error != null) {
+            val error = data.error
+            val message = "Error response: ${error.reason} (code: ${error.code})"
+            // 404 is the normal answer for a song nobody has added lyrics for, not a failure.
+            if (error.code == 404) Logger.d(TAG, message) else Logger.e(TAG, message)
+            throw HiFiLyricsApiException(error.code, message)
+        }
+        return data.data ?: throw Exception("Response data is null")
     }
+}
+
+/**
+ * The record for the song: within 3 s of [duration], and, when [title] is known, the same song and recording
+ * by [trackMatchScore] against its track and artist names.
+ */
+internal fun selectLrclibLyricsRecord(
+    records: List<LrclibObject>,
+    duration: Int?,
+    title: String? = null,
+    artist: String? = null,
+): LrclibObject? {
+    val artists = listOfNotNull(artist?.takeIf { it.isNotBlank() })
+    val candidates =
+        records.filter { record ->
+            (duration == null || abs(record.duration.toInt() - duration) <= 3) &&
+                (
+                    title.isNullOrBlank() ||
+                        trackMatchScore(
+                            title,
+                            artists,
+                            record.trackName ?: record.name,
+                            record.artistName?.split(',', '&')?.map { it.trim() }.orEmpty(),
+                        ) > 0f
+                )
+        }
+    return candidates.firstOrNull { !it.syncedLyrics.isNullOrBlank() } ?: candidates.firstOrNull()
 }

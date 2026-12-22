@@ -38,7 +38,14 @@ class HiFiLyrics {
             httpClient = createClient()
         }
 
-    private val baseUrl = "https://api-lyrics.HiFi.org/v1/"
+    private val hifiRepoBaseUrl = "https://raw.githubusercontent.com/saferill/HiFi-lyrics/refs/heads/main/v1/"
+    private val baseUrl = "https://api-lyrics.simpmusic.org/v1/"
+
+    companion object {
+        private val YOUTUBE_VIDEO_ID_REGEX = Regex("^[A-Za-z0-9_-]{11}$")
+
+        fun isValidYouTubeVideoId(videoId: String): Boolean = YOUTUBE_VIDEO_ID_REGEX.matches(videoId)
+    }
 
     private val amTokenManager = AMTokenManager()
 
@@ -73,7 +80,7 @@ class HiFiLyrics {
                 deflate(0.8F)
             }
             defaultRequest {
-                url("https://api-lyrics.HiFi.org/v1")
+                url("https://api-lyrics.simpmusic.org/v1")
             }
             if (proxy != null) {
                 engine {
@@ -88,7 +95,7 @@ class HiFiLyrics {
     ) {
         headers {
             header(HttpHeaders.Accept, "application/json")
-            header(HttpHeaders.UserAgent, "HiFiLyrics/1.0")
+            header(HttpHeaders.UserAgent, "SimpMusicLyrics/1.0")
             header(HttpHeaders.ContentType, "application/json")
             timestamp?.let {
                 header("X-Timestamp", it)
@@ -112,22 +119,65 @@ class HiFiLyrics {
         }
     }
 
-    suspend fun findLyricsByVideoId(videoId: String) =
-        httpClient.get(baseUrl + videoId) {
-            buildDefaultHeaders()
+    suspend fun findLyricsByVideoId(videoId: String): HttpResponse {
+        require(isValidYouTubeVideoId(videoId)) {
+            "Invalid YouTube videoId: $videoId"
         }
+        var repoError: Throwable? = null
+        val repoRes =
+            runCatching {
+                httpClient.get(hifiRepoBaseUrl + "lyrics/$videoId.json") {
+                    buildDefaultHeaders()
+                }
+            }.onFailure { repoError = it }.getOrNull()
+        if (repoRes != null && repoRes.status.value in 200..299) {
+            return repoRes
+        }
+        val backendRes =
+            runCatching {
+                httpClient.get(baseUrl + videoId) {
+                    buildDefaultHeaders()
+                }
+            }.getOrNull()
+        if (backendRes != null && backendRes.status.value in 200..299) {
+            return backendRes
+        }
+        return repoRes ?: backendRes ?: throw (repoError ?: IllegalStateException("Failed to fetch lyrics for $videoId"))
+    }
 
     suspend fun findTranslatedLyrics(
         videoId: String,
         language: String,
-    ) = httpClient.get(baseUrl + "translated/$videoId/$language") {
-        buildDefaultHeaders()
+    ): HttpResponse {
+        require(isValidYouTubeVideoId(videoId)) {
+            "Invalid YouTube videoId: $videoId"
+        }
+        var repoError: Throwable? = null
+        val repoRes =
+            runCatching {
+                httpClient.get(hifiRepoBaseUrl + "translated/$videoId/$language.json") {
+                    buildDefaultHeaders()
+                }
+            }.onFailure { repoError = it }.getOrNull()
+        if (repoRes != null && repoRes.status.value in 200..299) {
+            return repoRes
+        }
+        val backendRes =
+            runCatching {
+                httpClient.get(baseUrl + "translated/$videoId/$language") {
+                    buildDefaultHeaders()
+                }
+            }.getOrNull()
+        if (backendRes != null && backendRes.status.value in 200..299) {
+            return backendRes
+        }
+        return repoRes ?: backendRes ?: throw (repoError ?: IllegalStateException("Failed to fetch translated lyrics for $videoId/$language"))
     }
 
     suspend fun insertLyrics(
         lyricsBody: LyricsBody,
         hmacTimestamp: Pair<String, String>,
-    ) = httpClient.post {
+    ) = httpClient.post(baseUrl.trimEnd('/')) {
         buildDefaultHeaders(
             timestamp = hmacTimestamp.second,
             hmac = hmacTimestamp.first,

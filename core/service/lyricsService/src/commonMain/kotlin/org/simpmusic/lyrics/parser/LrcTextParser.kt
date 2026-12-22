@@ -4,30 +4,38 @@ import com.maxrave.domain.extension.decodeHtmlEntities
 import org.HiFi.lyrics.domain.Lyrics
 
 fun parseSyncedLyrics(data: String): Lyrics {
-    val regex = Regex("\\[(\\d{2}):(\\d{2})\\.(\\d{2})\\](.+)")
+    val tagRegex = Regex("\\[(\\d{1,3}):(\\d{2})(?:\\.(\\d{1,3}))?\\]")
     val lines = data.lines()
     val linesLyrics = ArrayList<Lyrics.LyricsX.Line>()
-    lines.map { line ->
-        val matchResult = regex.matchEntire(line)
-        if (matchResult != null) {
-            val minutes = matchResult.groupValues[1].toLong()
-            val seconds = matchResult.groupValues[2].toLong()
-            val milliseconds = matchResult.groupValues[3].toLong()
-            val timeInMillis = minutes * 60_000L + seconds * 1000L + milliseconds
-            // Trim, don't drop a fixed first character. Most providers leave a space after
-            // "]", but LRCLIB packs the text right against it — "[00:27.12]boy, you got me"
-            // — so removeRange(0, 1) ate the first letter of every single line.
-            val rawContent = matchResult.groupValues[4]
-            val content = if (rawContent.isBlank()) "♫" else rawContent.trimStart()
+    for (line in lines) {
+        val trimmed = line.trim()
+        if (trimmed.isEmpty()) continue
+        val tags = mutableListOf<Long>()
+        var cursor = 0
+        while (cursor < trimmed.length && trimmed[cursor] == '[') {
+            val matchResult = tagRegex.matchAt(trimmed, cursor) ?: break
+            val minutes = matchResult.groupValues[1].toLongOrNull() ?: break
+            val seconds = matchResult.groupValues[2].toLongOrNull() ?: break
+            val millis = parseMillisPart(matchResult.groupValues[3])
+            tags.add(minutes * 60_000L + seconds * 1000L + millis)
+            cursor = matchResult.range.last + 1
+        }
+        if (tags.isEmpty()) continue
+        val rawContent = trimmed.substring(cursor)
+        val content = if (rawContent.isBlank()) "♫" else decodeHtmlEntities(rawContent.trimStart())
+        for (timeInMillis in tags) {
             linesLyrics.add(
                 Lyrics.LyricsX.Line(
                     endTimeMs = "0",
                     startTimeMs = timeInMillis.toString(),
                     syllables = listOf(),
-                    words = decodeHtmlEntities(content),
+                    words = content,
                 ),
             )
         }
+    }
+    if (linesLyrics.size > 1) {
+        linesLyrics.sortBy { it.startTimeMs.toLongOrNull() ?: 0L }
     }
     return Lyrics(
         lyrics =
@@ -63,8 +71,8 @@ fun parseRichSyncLyrics(data: String): Lyrics {
         println("[parseRichSyncLyrics] First line sample: ${lyricsLines.first()}")
     }
 
-    // Regex to match [MM:SS.mm] format (flexible with 1-2 digits)
-    val regex = Regex("\\[(\\d{1,2}):(\\d{2})\\.(\\d{2,3})\\](.+)")
+    // Regex to match [MM:SS.m(mm)] format (flexible with 1-2 minute digits and 1-3 fractional digits)
+    val regex = Regex("\\[(\\d{1,2}):(\\d{2})\\.(\\d{1,3})\\](.+)")
     // Strip a leading voice marker (e.g. "v1:", "v2:") that some lyrics
     // providers prepend before the first word timestamp, so it doesn't leak
     // into the word content and stick to the first word.
@@ -76,12 +84,7 @@ fun parseRichSyncLyrics(data: String): Lyrics {
         if (matchResult != null) {
             val minutes = matchResult.groupValues[1].toLongOrNull() ?: 0L
             val seconds = matchResult.groupValues[2].toLongOrNull() ?: 0L
-            val centiseconds = matchResult.groupValues[3].toLongOrNull() ?: 0L
-
-            // Convert to milliseconds
-            // If centiseconds has 3 digits (milliseconds), use directly
-            // If 2 digits (centiseconds), multiply by 10
-            val millisPart = if (matchResult.groupValues[3].length == 3) centiseconds else centiseconds * 10
+            val millisPart = parseMillisPart(matchResult.groupValues[3])
             val timeInMillis = minutes * 60_000L + seconds * 1000L + millisPart
 
             // Keep the rich sync content as-is (with <MM:SS.mm> word format)
