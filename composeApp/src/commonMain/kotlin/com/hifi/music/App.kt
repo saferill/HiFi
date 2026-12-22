@@ -824,7 +824,7 @@ fun App(
                                 onClick = {
                                     shouldShowUpdateDialog = false
                                     viewModel.showedUpdateDialog = false
-                                    openUrl("https://HiFi.org/download")
+                                    openUrl(VersionManager.getDirectDownloadUrl(response.tagName))
                                 },
                             ) {
                                 Text(

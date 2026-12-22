@@ -1,4 +1,4 @@
-﻿package com.hifi.music.ui.component
+package com.hifi.music.ui.component
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -33,11 +33,11 @@ import com.hifi.music.generated.resources.footguns_promo_title
 import com.hifi.music.generated.resources.give_a_star
 import com.hifi.music.generated.resources.later
 
-private const val FOOTGUNS_REPO_URL = "https://github.com/saferill/kotlin-footguns"
+private const val FOOTGUNS_REPO_URL = "https://github.com/saferill/Al-Huda"
 
 // GitHub renders this on demand for any public repo - repo name, description, avatar and the LIVE
 // star count, so the banner sells itself and stays current without shipping an asset.
-private const val FOOTGUNS_SOCIAL_IMAGE_URL = "https://opengraph.githubassets.com/1/saferill/kotlin-footguns"
+private const val FOOTGUNS_SOCIAL_IMAGE_URL = "https://opengraph.githubassets.com/1/saferill/Al-Huda"
 
 // The rendered image is 1200x600.
 private const val SOCIAL_IMAGE_ASPECT_RATIO = 2f
