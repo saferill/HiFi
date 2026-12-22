@@ -60,7 +60,7 @@
 
     <application
         android:name=".HiFiApplication"
-        android:allowBackup="true"
+        android:allowBackup="false"
         android:appCategory="audio"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:icon="@mipmap/ic_launcher"
@@ -72,7 +72,7 @@
         android:theme="@style/Theme.HiFi"
         android:enableOnBackInvokedCallback="true"
         android:requestLegacyExternalStorage="true"
-        tools:replace="android:name"
+        tools:replace="android:name,android:allowBackup"
         tools:targetApi="tiramisu">
 
         <activity
@@ -153,18 +153,6 @@
                 <data android:scheme="vnd.youtube.launch" />
             </intent-filter>
 
-            <!-- HiFi deep link filter (https) -->
-            <intent-filter android:autoVerify="true">
-                <action android:name="android.intent.action.VIEW" />
-
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-
-                <data android:scheme="https" />
-                <data android:host="HiFi.org" />
-                <data android:pathPrefix="/app/" />
-            </intent-filter>
-
             <!-- HiFi deep link filter (custom scheme) -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
@@ -173,7 +161,6 @@
                 <category android:name="android.intent.category.BROWSABLE" />
 
                 <data android:scheme="hifi" />
-                <data android:scheme="HiFi" />
             </intent-filter>
 
             <!-- Last.fm auth callback. The scheme is fixed by the callback URL registered on the
