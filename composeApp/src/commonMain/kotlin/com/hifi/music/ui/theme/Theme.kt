@@ -127,6 +127,7 @@ fun AppTheme(
         () -> Unit,
 ) {
     val isDark = isDarkTheme(themeMode)
+    val isAmoled = themeMode == DataStoreManager.THEME_MODE_AMOLED
     val wallpaperScheme =
         if (themeColorSource != DataStoreManager.THEME_COLOR_CUSTOM) {
             platformDynamicColorScheme(isDark)
@@ -139,17 +140,25 @@ fun AppTheme(
         } else {
             seed
         }
-    // Symmetric base: dark pins background/surface to pure black via isAmoled; light pins them to
-    // pure white with a neutral-grey ramp (the seed otherwise tints the light neutrals warm/cream).
-    val colorScheme =
+    val baseScheme =
         wallpaperScheme
             ?: rememberDynamicColorScheme(
                 seedColor = seedColor,
                 isDark = isDark,
-                isAmoled = isDark,
+                isAmoled = isAmoled,
                 style = PaletteStyle.TonalSpot,
                 modifyColorScheme = { cs -> if (isDark) cs else cs.withNeutralLightSurfaces() },
             )
+    val colorScheme =
+        if (isAmoled) {
+            baseScheme.copy(
+                background = Color.Black,
+                surface = Color.Black,
+                surfaceContainerLowest = Color.Black,
+            )
+        } else {
+            baseScheme
+        }
     // Immersive screens stay dark even at light theme (see [ForceDarkContent]). Resolve their scheme
     // once here instead of letting every such subtree build a palette of its own.
     val forcedDarkScheme =

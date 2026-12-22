@@ -420,6 +420,7 @@ import com.hifi.music.generated.resources.theme_color
 import com.hifi.music.generated.resources.theme_color_custom
 import com.hifi.music.generated.resources.theme_color_default
 import com.hifi.music.generated.resources.theme_color_wallpaper
+import com.hifi.music.generated.resources.theme_mode_amoled
 import com.hifi.music.generated.resources.theme_mode_dark
 import com.hifi.music.generated.resources.theme_mode_light
 import com.hifi.music.generated.resources.theme_mode_system
@@ -722,6 +723,7 @@ fun SettingScreen(
                         listOf(
                             DataStoreManager.THEME_MODE_SYSTEM to stringResource(Res.string.theme_mode_system),
                             DataStoreManager.THEME_MODE_DARK to stringResource(Res.string.theme_mode_dark),
+                            DataStoreManager.THEME_MODE_AMOLED to stringResource(Res.string.theme_mode_amoled),
                             DataStoreManager.THEME_MODE_LIGHT to stringResource(Res.string.theme_mode_light),
                         )
                     SettingItem(
