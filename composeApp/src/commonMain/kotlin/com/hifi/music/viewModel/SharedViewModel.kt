@@ -53,6 +53,7 @@ import com.maxrave.domain.mediaservice.handler.SleepTimerState
 import com.maxrave.domain.mediaservice.handler.addToQueueBlock
 import com.maxrave.domain.repository.AlbumRepository
 import com.maxrave.domain.repository.CacheRepository
+import com.maxrave.domain.repository.CommonRepository
 import com.maxrave.domain.repository.LocalPlaylistRepository
 import com.maxrave.domain.repository.LyricsCanvasRepository
 import com.maxrave.domain.repository.PlaylistRepository
@@ -146,6 +147,13 @@ class SharedViewModel(
     var showedUpdateDialog: Boolean = false
 
     private val appIdentity: AppIdentity by inject()
+    private val commonRepository: CommonRepository by inject()
+
+    fun refreshRemoteConfig() {
+        viewModelScope.launch {
+            commonRepository.refreshRemoteConfig(dataStoreManager, !isOfficialBuild.value)
+        }
+    }
 
     private val _isCheckingUpdate = MutableStateFlow(false)
     val isCheckingUpdate: StateFlow<Boolean> = _isCheckingUpdate
@@ -731,6 +739,16 @@ class SharedViewModel(
             .getString(Promo.cacheKey(appIdentity.isDevBuild))
             .distinctUntilChanged()
             .map(::decodePromos)
+
+    fun remoteGreeting(): Flow<String?> =
+        dataStoreManager
+            .getString(if (appIdentity.isDevBuild) "remote_greeting_dev" else "remote_greeting")
+            .distinctUntilChanged()
+
+    fun remoteRadioStations(): Flow<String?> =
+        dataStoreManager
+            .getString(if (appIdentity.isDevBuild) "remote_radio_stations_dev" else "remote_radio_stations")
+            .distinctUntilChanged()
 
     /** The ids of the launch banners this app version has already shown. */
     suspend fun shownPromos(): Set<String> =

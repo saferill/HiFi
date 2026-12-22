@@ -23,15 +23,16 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.exclude
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -46,18 +47,17 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
@@ -173,8 +173,12 @@ import com.hifi.music.ui.screen.library.LibraryDynamicPlaylistType
 import com.hifi.music.ui.theme.LocalLiquidGlassEnabled
 import com.hifi.music.ui.theme.desktopPanelDark
 import com.hifi.music.ui.theme.typo
+import com.hifi.music.utils.RemoteRadioStation
 import com.hifi.music.utils.VersionManager
 import com.hifi.music.utils.eligiblePromos
+import com.hifi.music.utils.parseRemoteRadioStations
+import com.hifi.music.utils.pickLocalizedPromoText
+import com.hifi.music.utils.resolveSmartGreetingSuffix
 import com.hifi.music.viewModel.FOOTGUNS_STAR_KEY
 import com.hifi.music.viewModel.HomeViewModel
 import com.hifi.music.viewModel.HomeViewModel.Companion.HOME_PARAMS_COMMUTE
@@ -205,6 +209,7 @@ import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import com.hifi.music.generated.resources.Res
 import com.hifi.music.generated.resources.all
+import com.hifi.music.generated.resources.app_name
 import com.hifi.music.generated.resources.cancel
 import com.hifi.music.generated.resources.chart
 import com.hifi.music.generated.resources.commute
@@ -217,26 +222,21 @@ import com.hifi.music.generated.resources.good_afternoon
 import com.hifi.music.generated.resources.good_evening
 import com.hifi.music.generated.resources.good_morning
 import com.hifi.music.generated.resources.good_night
-import com.hifi.music.generated.resources.guest
 import com.hifi.music.generated.resources.let_s_pick_a_playlist_for_you
 import com.hifi.music.generated.resources.let_s_start_with_a_radio
-import com.hifi.music.generated.resources.log_in_to_YouTube
 import com.hifi.music.generated.resources.log_in_warning
-import com.hifi.music.generated.resources.mood
-import com.hifi.music.generated.resources.notification
 import com.hifi.music.generated.resources.party
 import com.hifi.music.generated.resources.play_all
 import com.hifi.music.generated.resources.quick_picks
 import com.hifi.music.generated.resources.relax
 import com.hifi.music.generated.resources.romance
 import com.hifi.music.generated.resources.sad
-import com.hifi.music.generated.resources.settings
 import com.hifi.music.generated.resources.sleep
 import com.hifi.music.generated.resources.top_artists
 import com.hifi.music.generated.resources.warning
+import com.hifi.music.generated.resources.welcome_back
 import com.hifi.music.generated.resources.what_is_best_choice_today
 import com.hifi.music.generated.resources.workout
-import com.hifi.music.generated.resources.your_recently_played
 
 // DataStore key for blog-promo one-shot dialog. Bump the suffix (v2, v3, …) to re-promote.
 private const val BLOG_PROMO_KEY = "blog_promo_v1_seen"
@@ -246,23 +246,19 @@ private const val BLOG_PROMO_KEY = "blog_promo_v1_seen"
 private const val PROMO_SETTLE_MS = 1_000L
 private const val PROMO_CLEAR_MS = 400L
 
-// The height the first item lost with the old app bar (64dp + the 50dp chip row, now one 56dp row) and
-// the Welcome back row (81dp), which Home's top glow still has to cover.
-private val HomeGlowOverflow = 140.dp
-
-// The moods behind the Mood chip, each with the Home params it loads.
-private val homeMoods =
+private val listOfHomeChip =
     listOf(
-        Res.string.relax to HOME_PARAMS_RELAX,
-        Res.string.sleep to HOME_PARAMS_SLEEP,
-        Res.string.energize to HOME_PARAMS_ENERGIZE,
-        Res.string.sad to HOME_PARAMS_SAD,
-        Res.string.romance to HOME_PARAMS_ROMANCE,
-        Res.string.feel_good to HOME_PARAMS_FEEL_GOOD,
-        Res.string.workout to HOME_PARAMS_WORKOUT,
-        Res.string.party to HOME_PARAMS_PARTY,
-        Res.string.commute to HOME_PARAMS_COMMUTE,
-        Res.string.focus to HOME_PARAMS_FOCUS,
+        Res.string.all,
+        Res.string.relax,
+        Res.string.sleep,
+        Res.string.energize,
+        Res.string.sad,
+        Res.string.romance,
+        Res.string.feel_good,
+        Res.string.workout,
+        Res.string.party,
+        Res.string.commute,
+        Res.string.focus,
     )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -282,25 +278,14 @@ fun HomeScreen(
     val isScrollingUp by scrollState.isScrollingUp()
     val accountInfo by viewModel.accountInfo.collectAsStateWithLifecycle()
     val homeData by viewModel.homeItemList.collectAsStateWithLifecycle()
-    // Any shelf YouTube heads with the listener's own avatar over its title (Listen again is one of
-    // several). Home's header already shows the avatar, so those shelves drop it and keep their name
-    // and title. Matched on the name rather than on any shelf title, the way the old Welcome back row did.
-    val homeShelves =
-        remember(homeData, accountInfo) {
-            val accountName = accountInfo?.first
-            if (accountName.isNullOrBlank()) {
-                homeData
-            } else {
-                homeData.map {
-                    if (it.subtitle.equals(accountName, ignoreCase = true)) it.copy(thumbnail = null) else it
-                }
-            }
-        }
     val newRelease by viewModel.newRelease.collectAsStateWithLifecycle()
     val chart by viewModel.chart.collectAsStateWithLifecycle()
     val moodMomentAndGenre by viewModel.exploreMoodItem.collectAsStateWithLifecycle()
     val chartLoading by viewModel.loadingChart.collectAsStateWithLifecycle()
     val loading by viewModel.loading.collectAsStateWithLifecycle()
+    var accountShow by rememberSaveable {
+        mutableStateOf(false)
+    }
     val regionChart by viewModel.regionCodeChart.collectAsStateWithLifecycle()
     val reloadDestination by sharedViewModel.reloadDestination.collectAsStateWithLifecycle()
     val pullToRefreshState = rememberPullToRefreshState()
@@ -314,6 +299,9 @@ fun HomeScreen(
 
     val openAppTime by sharedViewModel.openAppTime.collectAsStateWithLifecycle()
     val shareLyricsPermissions by sharedViewModel.shareSavedLyrics.collectAsStateWithLifecycle()
+    val remoteGreetingRaw by sharedViewModel.remoteGreeting().collectAsStateWithLifecycle(initialValue = null)
+    val remoteRadioRaw by sharedViewModel.remoteRadioStations().collectAsStateWithLifecycle(initialValue = null)
+    val radioStations = remember(remoteRadioRaw) { parseRemoteRadioStations(remoteRadioRaw) }
 
     // Launch banner inputs. App.kt's own dialogs, its Now Playing sheet and whether the user has
     // started using the app come down from App.kt; Home's dialogs are read where the banner is drawn.
@@ -395,21 +383,8 @@ fun HomeScreen(
         mutableIntStateOf(0)
     }
 
-    var moodExpanded by rememberSaveable {
-        mutableStateOf(false)
-    }
-    // Whether the chips have scrolled over the avatar / reached the end clear of Listen Together.
-    // Derived, so the header recomposes only when one of them flips, not on every scrolled pixel.
-    val chipsAtStart by remember { derivedStateOf { chipRowState.value == 0 } }
-    val chipsAtEnd by remember { derivedStateOf { chipRowState.value >= chipRowState.maxValue } }
-    // Derived, so scrolling recomposes only when the page reaches or leaves its very top.
-    val atTop by remember {
-        derivedStateOf { scrollState.firstVisibleItemIndex == 0 && scrollState.firstVisibleItemScrollOffset == 0 }
-    }
     val hazeState =
         rememberHazeState()
-    // The floating chip row refracts the page scrolling under it, so the page is the glass source and
-    // the row its sibling (nesting the row inside the source is the RuntimeShader feedback loop).
     val chipBackdrop = rememberBackdrop(MaterialTheme.colorScheme.background)
 
     LaunchedEffect(scrollState) {
@@ -426,7 +401,8 @@ fun HomeScreen(
     val onRefresh: () -> Unit = {
         isRefreshing = true
         viewModel.getHomeItemList(params)
-        Logger.w("HomeScreen", "onRefresh")
+        sharedViewModel.refreshRemoteConfig()
+        Logger.w("HomeScreen", "onRefresh: reloaded home feed & remote config")
     }
     LaunchedEffect(key1 = reloadDestination) {
         if (reloadDestination == HomeDestination::class) {
@@ -448,6 +424,9 @@ fun HomeScreen(
                 pullToRefreshState.animateToHidden()
             }
         }
+    }
+    LaunchedEffect(key1 = homeData) {
+        accountShow = homeData.find { it.subtitle == accountInfo?.first } == null
     }
     LaunchedEffect(openAppTime, shareLyricsPermissions) {
         Logger.w("HomeScreen", "openAppTime: $openAppTime, shareLyricsPermissions: $shareLyricsPermissions")
@@ -584,10 +563,6 @@ fun HomeScreen(
         snapshotFlow { openAppTime }.first { it > 0 }
         delay(PROMO_SETTLE_MS)
         sharedViewModel.isCheckingUpdate.first { !it }
-        if (userStarted) {
-            Logger.i("Promo", "Skipped: the user started before the banner's turn")
-            return@LaunchedEffect
-        }
         val localTracking = sharedViewModel.getLocalTrackingEnabled().first() == TRUE
         val youTubeLoggedIn = sharedViewModel.getYouTubeLoggedIn().first() == TRUE
         val shown = sharedViewModel.shownPromos()
@@ -596,23 +571,27 @@ fun HomeScreen(
         val banner =
             eligible
                 .firstOrNull { (promo, _) -> promo.id.orEmpty() !in shown }
-                ?.let { (promo, url) -> PromoBannerData(id = promo.id.orEmpty(), imageUrl = url, link = promo.link.orEmpty()) }
-        when {
-            banner == null ->
-                Logger.i(
-                    "Promo",
-                    "Nothing to show: ${eligible.size} of ${promos.size} banners usable here " +
-                        "(local tracking ${if (localTracking) "on" else "off"}, " +
-                        "YouTube ${if (youTubeLoggedIn) "signed in" else "signed out"}), " +
-                        "already shown in ${VersionManager.getVersionName()}: $shown",
-                )
-
-            userStarted -> Logger.i("Promo", "Skipped ${banner.id}: the user started before its turn")
-
-            else -> {
-                Logger.i("Promo", "Picked ${banner.id}, waiting for its turn")
-                promoBanner = banner
-            }
+                ?.let { (promo, url) ->
+                    PromoBannerData(
+                        id = promo.id.orEmpty(),
+                        imageUrl = url,
+                        link = promo.link.orEmpty(),
+                        title = pickLocalizedPromoText(promo.title, language),
+                        text = pickLocalizedPromoText(promo.text, language),
+                        buttonText = pickLocalizedPromoText(promo.button, language),
+                    )
+                }
+        if (banner == null) {
+            Logger.i(
+                "Promo",
+                "Nothing to show: ${eligible.size} of ${promos.size} banners usable here " +
+                    "(local tracking ${if (localTracking) "on" else "off"}, " +
+                    "YouTube ${if (youTubeLoggedIn) "signed in" else "signed out"}), " +
+                    "already shown in ${VersionManager.getVersionName()}: $shown",
+            )
+        } else {
+            Logger.i("Promo", "Picked ${banner.id}, waiting for its turn")
+            promoBanner = banner
         }
     }
     // Everything that keeps the banner off screen: any other dialog (it waits its turn behind them),
@@ -636,14 +615,6 @@ fun HomeScreen(
             promoClearFor = banner
         }
     }
-    // Whatever the user starts before the banner's turn puts it off to a later launch, uncounted.
-    LaunchedEffect(userStarted) {
-        val pending = promoBanner
-        if (userStarted && pending != null) {
-            Logger.i("Promo", "Put off ${pending.id}: the user started before its turn")
-            promoBanner = null
-        }
-    }
     promoBanner?.takeIf { it == promoClearFor && !promoBlocked }?.let { banner ->
         LaunchedEffect(banner.id) { Logger.i("Promo", "On screen: ${banner.id}") }
         PromoBanner(
@@ -655,7 +626,7 @@ fun HomeScreen(
                 val link = banner.link
                 when {
                     // The same router as links from the web and the widgets.
-                    link.startsWith("HiFi://") -> {
+                    link.startsWith("HiFi://", ignoreCase = true) -> {
                         runCatching { Uri.parse(link) }.getOrNull()?.let {
                             sharedViewModel.setIntent(GenericIntent(data = it))
                         }
@@ -782,7 +753,7 @@ fun HomeScreen(
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                         contentPadding = PaddingValues(bottom = innerPadding.calculateBottomPadding() + 24.dp),
                     ) {
-                        itemsIndexed(homeShelves, key = { _, item ->
+                        itemsIndexed(homeData, key = { _, item ->
                             item.hashCode().toString() + (mainHomeThumbnail ?: "nothumb")
                         }) { index, item ->
                             Box {
@@ -790,34 +761,14 @@ fun HomeScreen(
                                     Box(
                                         modifier =
                                             Modifier
-                                                // matchParentSize, not height(300.dp): 300 is the
-                                                // height of this shelf ON A PHONE. On a desktop
-                                                // window the first item is taller, the gradient
-                                                // stopped mid-item and everything below it fell
-                                                // back to the flat background — a hard colour seam
-                                                // straight across Home. Sized by the item, the
-                                                // bottom scrim always lands on the item's edge.
                                                 .matchParentSize()
-                                                // The glow used to reach down past the old app bar and
-                                                // the Welcome back row, both gone with the Spotify
-                                                // header. It keeps that reach by running on below the
-                                                // first item instead of making the item taller; what
-                                                // runs over is the scrim's tail, already faded out.
-                                                .layout { measurable, constraints ->
-                                                    val height = constraints.maxHeight + HomeGlowOverflow.roundToPx()
-                                                    val placeable =
-                                                        measurable.measure(constraints.copy(minHeight = height, maxHeight = height))
-                                                    layout(constraints.maxWidth, constraints.maxHeight) { placeable.place(0, 0) }
-                                                }.angledGradientBackground(listOf(animatedColor, pageBackground), 25f),
+                                                .angledGradientBackground(listOf(animatedColor, pageBackground), 25f),
                                     ) {
                                         Box(
                                             modifier =
                                                 Modifier
                                                     .fillMaxWidth()
-                                                    // A share of the glow, not a fixed 180dp: on a glow
-                                                    // ~560dp tall, 180dp made a long flat field that
-                                                    // dropped off in one short step.
-                                                    .fillMaxHeight(0.6f)
+                                                    .height(180.dp)
                                                     .align(Alignment.BottomCenter)
                                                     .background(artworkScrimBrush(pageBackground)),
                                         )
@@ -827,7 +778,7 @@ fun HomeScreen(
                                     modifier =
                                         Modifier
                                             .padding(horizontal = 15.dp),
-                                 ) {
+                                ) {
                                     if (index == 0) {
                                         Spacer(
                                             Modifier.height(
@@ -836,47 +787,37 @@ fun HomeScreen(
                                         )
                                     }
                                     Spacer(modifier = Modifier.height(8.dp))
-                                    if (item.title == stringResource(Res.string.quick_picks)) {
-                                        AnimatedVisibility(
-                                            visible =
-                                                homeData.find {
-                                                    it.title ==
-                                                        stringResource(
-                                                            Res.string.quick_picks,
-                                                        )
-                                                } != null,
-                                        ) {
-                                            QuickPicks(
-                                                homeItem =
-                                                    (
-                                                        homeData.find {
-                                                            it.title ==
-                                                                stringResource(
-                                                                    Res.string.quick_picks,
-                                                                )
-                                                        } ?: return@AnimatedVisibility
-                                                    ).let { content ->
-                                                        content.copy(
-                                                            contents =
-                                                                content.contents.mapNotNull { ct ->
-                                                                    ct?.copy(
-                                                                        artists =
-                                                                            ct.artists?.let { art ->
-                                                                                if (art.size > 1) {
-                                                                                    art.dropLast(1)
-                                                                                } else {
-                                                                                    art
-                                                                                }
-                                                                            },
-                                                                    )
-                                                                },
-                                                        )
-                                                    },
-                                                navController = navController,
-                                                viewModel = viewModel,
-                                            )
-                                        }
-                                    } else if (item.isSongCardShelf()) {
+                                    if (index == 0 && accountInfo != null && accountShow) {
+                                        AccountLayout(
+                                            accountName = accountInfo?.first ?: "",
+                                            url = accountInfo?.second ?: "",
+                                        )
+                                        Spacer(Modifier.height(8.dp))
+                                    }
+                                    if (index == 0 && radioStations.isNotEmpty()) {
+                                        RemoteRadioShelf(
+                                            stations = radioStations,
+                                            onStationClick = { station ->
+                                                val firstQueue: Track = station.toTrack()
+                                                viewModel.setQueueData(
+                                                    QueueData.Data(
+                                                        listTracks = arrayListOf(firstQueue),
+                                                        firstPlayedTrack = firstQueue,
+                                                        playlistId = "RDAMVM${firstQueue.videoId}",
+                                                        playlistName = station.title,
+                                                        playlistType = PlaylistType.RADIO,
+                                                        continuation = null,
+                                                    ),
+                                                )
+                                                viewModel.loadMediaItem(
+                                                    firstQueue,
+                                                    type = Config.SONG_CLICK,
+                                                )
+                                            },
+                                        )
+                                        Spacer(Modifier.height(8.dp))
+                                    }
+                                    if (item.isSongCardShelf()) {
                                         HomeDiscoverSection(
                                             data = item,
                                             navController = navController,
@@ -1011,26 +952,18 @@ fun HomeScreen(
                 }
             }
         }
-        // Spotify's header: the avatar, the chips and Listen Together on one row, with no app bar. At the
-        // top of the page it sits straight on the artwork glow; once the page scrolls under it, the blurred
-        // bar fades in behind it.
         AnimatedContent(
-            targetState = atTop,
+            targetState = scrollState.firstVisibleItemIndex == 0 && scrollState.firstVisibleItemScrollOffset == 0,
             transitionSpec = {
                 fadeIn(tween(300)).togetherWith(fadeOut(tween(300)))
             },
-            modifier =
-                Modifier
-                    .zIndex(1f)
-                    .align(Alignment.TopCenter)
-                    .fillMaxWidth(),
-        ) { isAtTop ->
-            Box(
+        ) { target ->
+            Column(
                 modifier =
                     Modifier
-                        .fillMaxWidth()
+                        .align(Alignment.TopCenter)
                         .then(
-                            if (isAtTop) {
+                            if (target) {
                                 Modifier.background(Color.Transparent)
                             } else {
                                 Modifier
@@ -1040,80 +973,70 @@ fun HomeScreen(
                             topAppBarHeightPx = coordinates.size.height
                         },
             ) {
-                Spacer(
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .windowInsetsPadding(
-                                WindowInsets.statusBars,
-                            ),
-                )
-                // The chips scroll across the whole header and pass OVER the avatar and Listen Together,
-                // as Spotify's do, instead of being cut off between them. Padding keeps them clear of
-                // both at rest. A button sits above the chips (for drawing and for taps) only while the
-                // chips have not scrolled over it, so whichever is on top is also what a tap reaches.
-                Box(
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .height(56.dp),
+                AnimatedVisibility(
+                    visible = isScrollingUp,
+                    enter = fadeIn() + expandVertically(),
+                    exit = fadeOut() + shrinkVertically(),
                 ) {
-                    Box(
+                    HomeTopAppBar(navController, remoteGreetingRaw)
+                }
+                AnimatedVisibility(
+                    visible = !isScrollingUp,
+                    enter = fadeIn() + expandVertically(),
+                    exit = fadeOut() + shrinkVertically(),
+                ) {
+                    Spacer(
                         modifier =
                             Modifier
-                                .align(Alignment.CenterStart)
-                                .padding(start = 15.dp)
-                                .zIndex(if (chipsAtStart) 2f else 0f),
-                    ) {
-                        HomeAccountButton(
-                            accountName = accountInfo?.first,
-                            thumbnailUrl = accountInfo?.second,
-                            navController = navController,
-                        )
-                    }
-                    Box(
-                        modifier =
-                            Modifier
-                                .align(Alignment.CenterEnd)
-                                .padding(end = 4.dp)
-                                .zIndex(if (chipsAtEnd) 2f else 0f),
-                    ) {
-                        ListenTogetherIconButton { navController.navigate(ListenTogetherDestination) }
-                    }
-                    Row(
-                        modifier =
-                            Modifier
-                                .align(Alignment.CenterStart)
                                 .fillMaxWidth()
-                                .zIndex(1f)
-                                .horizontalScroll(chipRowState)
-                                // Avatar (15 + 32dp) and an 8dp gap; Listen Together's 48dp target and its 4dp inset.
-                                .padding(start = 55.dp, end = 52.dp),
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
+                                .windowInsetsPadding(
+                                    WindowInsets.statusBars,
+                                ),
+                    )
+                }
+                Row(
+                    modifier =
+                        Modifier
+                            .horizontalScroll(chipRowState)
+                            .padding(vertical = 8.dp, horizontal = 15.dp)
+                            .background(Color.Transparent),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    listOfHomeChip.forEach { id ->
+                        val isSelected =
+                            when (params) {
+                                HOME_PARAMS_RELAX -> id == Res.string.relax
+                                HOME_PARAMS_SLEEP -> id == Res.string.sleep
+                                HOME_PARAMS_ENERGIZE -> id == Res.string.energize
+                                HOME_PARAMS_SAD -> id == Res.string.sad
+                                HOME_PARAMS_ROMANCE -> id == Res.string.romance
+                                HOME_PARAMS_FEEL_GOOD -> id == Res.string.feel_good
+                                HOME_PARAMS_WORKOUT -> id == Res.string.workout
+                                HOME_PARAMS_PARTY -> id == Res.string.party
+                                HOME_PARAMS_COMMUTE -> id == Res.string.commute
+                                HOME_PARAMS_FOCUS -> id == Res.string.focus
+                                else -> id == Res.string.all
+                            }
                         Chip(
                             isAnimated = loading,
-                            isSelected = params == null && !moodExpanded,
-                            text = stringResource(Res.string.all),
+                            isSelected = isSelected,
+                            text = stringResource(id),
                             backdrop = chipBackdrop,
                         ) {
-                            moodExpanded = false
-                            viewModel.setParams(null)
+                            when (id) {
+                                Res.string.all -> viewModel.setParams(null)
+                                Res.string.relax -> viewModel.setParams(HOME_PARAMS_RELAX)
+                                Res.string.sleep -> viewModel.setParams(HOME_PARAMS_SLEEP)
+                                Res.string.energize -> viewModel.setParams(HOME_PARAMS_ENERGIZE)
+                                Res.string.sad -> viewModel.setParams(HOME_PARAMS_SAD)
+                                Res.string.romance -> viewModel.setParams(HOME_PARAMS_ROMANCE)
+                                Res.string.feel_good -> viewModel.setParams(HOME_PARAMS_FEEL_GOOD)
+                                Res.string.workout -> viewModel.setParams(HOME_PARAMS_WORKOUT)
+                                Res.string.party -> viewModel.setParams(HOME_PARAMS_PARTY)
+                                Res.string.commute -> viewModel.setParams(HOME_PARAMS_COMMUTE)
+                                Res.string.focus -> viewModel.setParams(HOME_PARAMS_FOCUS)
+                            }
                         }
-                        ExpandableChip(
-                            text = stringResource(Res.string.mood),
-                            options = homeMoods.map { stringResource(it.first) },
-                            selectedIndex = homeMoods.indexOfFirst { it.second == params }.takeIf { it >= 0 },
-                            expanded = moodExpanded,
-                            onExpandedChange = { moodExpanded = it },
-                            onSelect = { index ->
-                                moodExpanded = false
-                                viewModel.setParams(homeMoods[index].second)
-                            },
-                            isAnimated = loading,
-                            backdrop = chipBackdrop,
-                        )
                     }
                 }
             }
@@ -1121,149 +1044,259 @@ fun HomeScreen(
     }
 }
 
-/**
- * The avatar at the start of Home's header. It opens the menu that took over the old app bar's
- * Notification, Recently played and Settings buttons, headed by who is signed in and the greeting
- * the bar used to show. Signed out, the avatar is a person glyph and the menu offers the log-in.
- */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun HomeAccountButton(
-    accountName: String?,
-    thumbnailUrl: String?,
+fun HomeTopAppBar(
     navController: NavController,
+    remoteGreetingRaw: String? = null,
 ) {
-    var menuOpen by remember { mutableStateOf(false) }
-    // Sign-out blanks the stored account name, so a blank name is the signed-out state.
-    val signedIn = !accountName.isNullOrBlank()
-    val displayName = if (signedIn) accountName.orEmpty() else stringResource(Res.string.guest)
-    val hour = remember { now().time.hour }
-    val greeting =
-        stringResource(
-            when (hour) {
-                in 6..12 -> Res.string.good_morning
-                in 13..17 -> Res.string.good_afternoon
-                in 18..23 -> Res.string.good_evening
-                else -> Res.string.good_night
-            },
-        )
-    Box {
-        AccountAvatar(
-            signedIn = signedIn,
-            thumbnailUrl = thumbnailUrl,
-            size = 32.dp,
-            contentDescription = displayName,
-            modifier = Modifier.clickable { menuOpen = true },
-        )
-        DropdownMenu(
-            expanded = menuOpen,
-            onDismissRequest = { menuOpen = false },
-            // The draft's 280dp (also Material's widest menu item) instead of wrapping its content,
-            // which left the menu as narrow as its longest row. Capped, not fixed: a window narrower
-            // than that gets a menu as wide as the window instead of one that runs off it.
-            modifier =
-                Modifier
-                    .widthIn(max = 280.dp)
-                    .fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
-        ) {
-            Row(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                AccountAvatar(
-                    signedIn = signedIn,
-                    thumbnailUrl = thumbnailUrl,
-                    size = 40.dp,
-                    contentDescription = null,
-                )
-                Column {
-                    Text(text = displayName, style = typo().titleSmall, maxLines = 1)
-                    Text(text = greeting, style = typo().bodySmall)
-                }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val lifecycleState by lifecycleOwner.lifecycle.currentStateAsState()
+    var currentDateTime by remember {
+        mutableStateOf(now())
+    }
+    LaunchedEffect(lifecycleState) {
+        if (lifecycleState.isAtLeast(Lifecycle.State.RESUMED)) {
+            while (true) {
+                currentDateTime = now()
+                delay(60_000L)
             }
-            if (!signedIn) {
-                Button(
-                    onClick = {
-                        menuOpen = false
-                        navController.navigate(LoginDestination)
-                    },
+        }
+    }
+    val hour = currentDateTime.time.hour
+    val localeTag = Locale.current.toLanguageTag()
+    val localeRegion = Locale.current.region
+    val specialSuffix =
+        remember(currentDateTime.date, localeTag, localeRegion, remoteGreetingRaw) {
+            resolveSmartGreetingSuffix(
+                date = currentDateTime.date,
+                languageTag = localeTag,
+                regionCode = localeRegion,
+                remoteGreetingRaw = remoteGreetingRaw,
+            )
+        }
+    TopAppBar(
+        windowInsets =
+            TopAppBarDefaults.windowInsets.exclude(
+                TopAppBarDefaults.windowInsets.only(WindowInsetsSides.Start),
+            ),
+        title = {
+            Column {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(
+                        text = stringResource(Res.string.app_name),
+                        style = typo().titleLarge.copy(
+                            fontWeight = FontWeight.Black,
+                        ),
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    androidx.compose.material3.Surface(
+                        shape = RoundedCornerShape(6.dp),
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        modifier = Modifier.padding(top = 2.dp),
+                    ) {
+                        Text(
+                            text = "HI-RES",
+                            style = typo().labelSmall.copy(fontWeight = FontWeight.ExtraBold),
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                        )
+                    }
+                }
+                val baseGreeting =
+                    when (hour) {
+                        in 4..10 -> {
+                            stringResource(Res.string.good_morning)
+                        }
+
+                        in 11..14 -> {
+                            stringResource(Res.string.good_afternoon)
+                        }
+
+                        in 15..17 -> {
+                            stringResource(Res.string.good_evening)
+                        }
+
+                        else -> {
+                            stringResource(Res.string.good_night)
+                        }
+                    }
+                Text(
+                    text = if (!specialSuffix.isNullOrBlank()) "$baseGreeting • $specialSuffix" else baseGreeting,
+                    style = typo().labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                )
+            }
+        },
+        actions = {
+            FilledTonalIconButton(
+                onClick = { navController.navigate(NotificationDestination) },
+                colors =
+                    IconButtonDefaults.filledTonalIconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        contentColor = MaterialTheme.colorScheme.onSurface,
+                    ),
+                modifier = Modifier.padding(horizontal = 2.dp),
+            ) {
+                Icon(imageVector = SimpIcons.Notifications, contentDescription = "Notifications")
+            }
+            FilledTonalIconButton(
+                onClick = { navController.navigate(RecentlySongsDestination) },
+                colors =
+                    IconButtonDefaults.filledTonalIconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        contentColor = MaterialTheme.colorScheme.onSurface,
+                    ),
+                modifier = Modifier.padding(horizontal = 2.dp),
+            ) {
+                Icon(imageVector = SimpIcons.History, contentDescription = "History")
+            }
+            // Fourth button, immediately before Settings — the position the design canvas fixes.
+            ListenTogetherIconButton { navController.navigate(ListenTogetherDestination) }
+            FilledTonalIconButton(
+                onClick = { navController.navigate(SettingsDestination) },
+                colors =
+                    IconButtonDefaults.filledTonalIconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        contentColor = MaterialTheme.colorScheme.onSurface,
+                    ),
+                modifier = Modifier.padding(horizontal = 2.dp),
+            ) {
+                Icon(imageVector = SimpIcons.Settings, contentDescription = "Settings")
+            }
+        },
+        colors =
+            TopAppBarDefaults.topAppBarColors(
+                containerColor = Color.Transparent,
+            ),
+    )
+}
+
+@Composable
+fun RemoteRadioShelf(
+    stations: List<RemoteRadioStation>,
+    onStationClick: (RemoteRadioStation) -> Unit,
+) {
+    Column(modifier = Modifier.padding(vertical = 8.dp)) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(bottom = 8.dp),
+        ) {
+            Text(
+                text = "Radio Live",
+                style = typo().headlineMedium,
+                color = MaterialTheme.colorScheme.onBackground,
+            )
+            androidx.compose.material3.Surface(
+                shape = RoundedCornerShape(6.dp),
+                color = MaterialTheme.colorScheme.errorContainer,
+            ) {
+                Text(
+                    text = "LIVE",
+                    style = typo().labelSmall.copy(fontWeight = FontWeight.ExtraBold),
+                    color = MaterialTheme.colorScheme.onErrorContainer,
+                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                )
+            }
+        }
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            items(stations, key = { it.id.ifBlank { it.title } }) { station ->
+                Column(
                     modifier =
                         Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 4.dp),
+                            .width(140.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .clickable { onStationClick(station) }
+                            .padding(4.dp),
                 ) {
-                    Text(stringResource(Res.string.log_in_to_YouTube), color = LocalContentColor.current)
+                    Box(
+                        modifier =
+                            Modifier
+                                .size(132.dp)
+                                .clip(RoundedCornerShape(12.dp)),
+                    ) {
+                        AsyncImage(
+                            model =
+                                ImageRequest
+                                    .Builder(LocalPlatformContext.current)
+                                    .data(station.thumbnail)
+                                    .diskCachePolicy(CachePolicy.ENABLED)
+                                    .crossfade(true)
+                                    .build(),
+                            placeholder = rememberHolderPainter(),
+                            error = rememberHolderPainter(),
+                            contentDescription = station.title,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.matchParentSize(),
+                        )
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        text = station.title,
+                        style = typo().labelMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                    )
+                    Text(
+                        text = station.subtitle.ifBlank { "LIVE" },
+                        style = typo().bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                    )
                 }
             }
-            HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
-            DropdownMenuItem(
-                text = { Text(stringResource(Res.string.notification), color = LocalContentColor.current) },
-                leadingIcon = { Icon(SimpIcons.Notifications, contentDescription = null) },
-                onClick = {
-                    menuOpen = false
-                    navController.navigate(NotificationDestination)
-                },
-            )
-            DropdownMenuItem(
-                text = { Text(stringResource(Res.string.your_recently_played), color = LocalContentColor.current) },
-                leadingIcon = { Icon(SimpIcons.History, contentDescription = null) },
-                onClick = {
-                    menuOpen = false
-                    navController.navigate(RecentlySongsDestination)
-                },
-            )
-            DropdownMenuItem(
-                text = { Text(stringResource(Res.string.settings), color = LocalContentColor.current) },
-                leadingIcon = { Icon(SimpIcons.Settings, contentDescription = null) },
-                onClick = {
-                    menuOpen = false
-                    navController.navigate(SettingsDestination)
-                },
-            )
         }
     }
 }
 
 @Composable
-private fun AccountAvatar(
-    signedIn: Boolean,
-    thumbnailUrl: String?,
-    size: Dp,
-    contentDescription: String?,
-    modifier: Modifier = Modifier,
+fun AccountLayout(
+    accountName: String,
+    url: String,
 ) {
-    val avatarModifier =
-        Modifier
-            .size(size)
-            .clip(CircleShape)
-            .then(modifier)
-    if (signedIn && !thumbnailUrl.isNullOrBlank()) {
-        AsyncImage(
-            model =
-                ImageRequest
-                    .Builder(LocalPlatformContext.current)
-                    .data(thumbnailUrl)
-                    .diskCachePolicy(CachePolicy.ENABLED)
-                    .diskCacheKey(thumbnailUrl)
-                    .crossfade(true)
-                    .build(),
-            placeholder = rememberHolderPainter(),
-            error = rememberHolderPainter(),
-            contentDescription = contentDescription,
-            contentScale = ContentScale.Crop,
-            modifier = avatarModifier,
+    Column {
+        Text(
+            text = stringResource(Res.string.welcome_back),
+            style = typo().bodyMedium,
+            color = MaterialTheme.colorScheme.onBackground,
+            modifier = Modifier.padding(bottom = 3.dp),
         )
-    } else {
-        Box(
-            modifier = avatarModifier.background(MaterialTheme.colorScheme.surfaceContainerHighest),
-            contentAlignment = Alignment.Center,
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(horizontal = 5.dp, vertical = 5.dp),
         ) {
-            Icon(
-                imageVector = SimpIcons.Person,
-                contentDescription = contentDescription,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(size * 0.6f),
+            AsyncImage(
+                model =
+                    ImageRequest
+                        .Builder(LocalPlatformContext.current)
+                        .data(url)
+                        .diskCachePolicy(CachePolicy.ENABLED)
+                        .diskCacheKey(url)
+                        .crossfade(true)
+                        .build(),
+                placeholder = rememberHolderPainter(),
+                error = rememberHolderPainter(),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier =
+                    Modifier
+                        .size(40.dp)
+                        .clip(
+                            CircleShape,
+                        ),
+            )
+            Text(
+                text = accountName,
+                style = typo().headlineMedium,
+                color = MaterialTheme.colorScheme.onBackground,
+                modifier =
+                    Modifier
+                        .padding(start = 8.dp),
             )
         }
     }

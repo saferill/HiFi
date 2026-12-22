@@ -1,4 +1,4 @@
-﻿@file:Suppress("ktlint:standard:no-wildcard-imports")
+@file:Suppress("ktlint:standard:no-wildcard-imports")
 
 package com.hifi.music.viewModel
 
@@ -201,14 +201,14 @@ class PlaylistViewModel(
                                         data =
                                             PlaylistState(
                                                 id = data.first.id,
-                                                title = data.first.title,
+                                                title = data.first.title.replace(Regex("""(?i)\s*\|\s*SimpMusic\s*"""), "").replace(Regex("""(?i)\s*-\s*SimpMusic\s*"""), "").trim(),
                                                 isRadio = true,
                                                 author = data.first.author,
                                                 thumbnail =
                                                     data.first.thumbnails
                                                         .lastOrNull()
                                                         ?.url,
-                                                description = data.first.description,
+                                                description = data.first.description?.replace(Regex("""(?i)SimpMusic"""), "HiFi"),
                                                 trackCount = data.first.trackCount,
                                                 year = data.first.year,
                                             ),
@@ -239,14 +239,14 @@ class PlaylistViewModel(
                                         data =
                                             PlaylistState(
                                                 id = data.first.id,
-                                                title = data.first.title,
+                                                title = data.first.title.replace(Regex("""(?i)\s*\|\s*SimpMusic\s*"""), "").replace(Regex("""(?i)\s*-\s*SimpMusic\s*"""), "").trim(),
                                                 isRadio = false,
                                                 author = data.first.author,
                                                 thumbnail =
                                                     data.first.thumbnails
                                                         .lastOrNull()
                                                         ?.url,
-                                                description = data.first.description,
+                                                description = data.first.description?.replace(Regex("""(?i)SimpMusic"""), "HiFi"),
                                                 trackCount = data.first.trackCount,
                                                 year = data.first.year,
                                                 shuffleEndpoint = data.first.shuffleEndpoint,
