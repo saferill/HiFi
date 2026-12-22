@@ -1,4 +1,4 @@
-﻿package com.hifi.music.utils
+package com.hifi.music.utils
 
 import com.maxrave.domain.data.model.promo.Promo
 import kotlinx.serialization.json.Json
@@ -22,6 +22,15 @@ fun decodePromos(json: String?): List<Promo> {
  * cannot open, too new, an unknown requirement) or when the screen its link opens does not exist for
  * this user right now ([isAppLinkAvailable]), so a banner is never shown that a tap could not act on.
  */
+fun pickLocalizedPromoText(
+    map: Map<String, String>,
+    language: String,
+): String? =
+    map[language]?.takeUnless { it.isBlank() }
+        ?: map["en"]?.takeUnless { it.isBlank() }
+        ?: map["id"]?.takeUnless { it.isBlank() }
+        ?: map.values.firstOrNull { it.isNotBlank() }
+
 fun eligiblePromos(
     promos: List<Promo>,
     appVersion: String,
@@ -31,16 +40,17 @@ fun eligiblePromos(
 ): List<Pair<Promo, String>> =
     promos.mapNotNull { promo ->
         // A language left blank falls back to "en" like a missing one.
-        val image = promo.image[language]?.takeUnless { it.isBlank() } ?: promo.image["en"]
+        val image = promo.image[language]?.takeUnless { it.isBlank() } ?: promo.image["en"]?.takeUnless { it.isBlank() }
+        val text = pickLocalizedPromoText(promo.text, language)
         val requirementsMet = promo.requires.all { it == "local_tracking" && localTrackingEnabled }
         val link = promo.link
-        if (promo.id.isNullOrBlank() || image.isNullOrBlank() || link == null ||
+        if (promo.id.isNullOrBlank() || (image.isNullOrBlank() && text.isNullOrBlank()) || link == null ||
             !isAppLinkAvailable(link, localTrackingEnabled, youTubeLoggedIn) ||
             !requirementsMet || !isAtLeast(appVersion, promo.minVersion)
         ) {
             null
         } else {
-            promo to image
+            promo to (image ?: "")
         }
     }
 

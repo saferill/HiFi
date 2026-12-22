@@ -112,7 +112,7 @@ fun CreditScreen(
             textDecoration = TextDecoration.Underline,
             modifier =
                 Modifier.clickable {
-                    openUrl("https://maxrave.dev")
+                    openUrl("https://syafril.pages.dev")
                 },
         )
 
@@ -174,10 +174,10 @@ fun CreditScreen(
                 Text(text = stringResource(Res.string.issue_tracker))
             }
 
-            // Discord Community button
+            // Instagram button
             TextButton(
                 onClick = {
-                    openUrl("https://discord.gg/YYd3gStPhb")
+                    openUrl("https://www.instagram.com/safe_rill/")
                 },
                 modifier =
                     Modifier
@@ -185,7 +185,7 @@ fun CreditScreen(
                         .padding(horizontal = 25.dp)
                         .defaultMinSize(minHeight = 1.dp, minWidth = 1.dp),
             ) {
-                Text(text = stringResource(Res.string.join_discord_community))
+                Text(text = "Instagram (@safe_rill)")
             }
         }
 

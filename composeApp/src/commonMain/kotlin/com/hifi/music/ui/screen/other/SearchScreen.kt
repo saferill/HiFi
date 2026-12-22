@@ -671,7 +671,7 @@ fun SearchScreen(
                                         HiFiChartButton(
                                             modifier = Modifier.padding(top = 12.dp),
                                         ) {
-                                            uriHandler.openUri("https://chart.HiFi.org")
+                                            uriHandler.openUri("https://charts.youtube.com")
                                         }
                                     }
                                 }

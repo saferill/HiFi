@@ -1,4 +1,4 @@
-﻿package com.hifi.music.ui.screen.other
+package com.hifi.music.ui.screen.other
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -18,6 +18,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.hifi.music.expect.openUrl
 import com.hifi.music.ui.theme.typo
+import com.hifi.music.utils.VersionManager
 import org.jetbrains.compose.resources.stringResource
 import com.hifi.music.generated.resources.Res
 import com.hifi.music.generated.resources.download
@@ -49,7 +50,7 @@ fun UnofficialBuildScreen() {
             modifier = Modifier.widthIn(max = 480.dp),
         )
         Button(
-            onClick = { openUrl("https://HiFi.org/download") },
+            onClick = { openUrl(VersionManager.getDirectDownloadUrl()) },
             modifier = Modifier.widthIn(max = 480.dp).fillMaxWidth(),
         ) {
             // typo() bakes a body colour into its styles; the label must take the button's own.

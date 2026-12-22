@@ -1,6 +1,8 @@
-﻿package com.hifi.music.utils
+package com.hifi.music.utils
 
 import com.hifi.music.BuildKonfig
+import com.hifi.music.Platform
+import com.hifi.music.getPlatform
 
 object VersionManager {
     private var versionName: String? = null
@@ -20,6 +22,33 @@ object VersionManager {
 
     /** True when [tag] names a release newer than this build. */
     fun isBehind(tag: String): Boolean = isNewerRelease(current = getVersionName(), tag = tag)
+
+    /**
+     * Direct `.apk` download URL matching the current Android device's CPU ABI, so tapping
+     * "Download" starts downloading the right APK immediately without making the user pick
+     * among multiple files on the GitHub Releases page.
+     */
+    fun getDirectDownloadUrl(tagName: String? = null): String {
+        if (getPlatform() != Platform.Android) {
+            return "https://github.com/saferill/HiFi/releases/latest"
+        }
+        val arch = runCatching { System.getProperty("os.arch")?.lowercase().orEmpty() }.getOrDefault("")
+        val abi =
+            when {
+                arch.contains("aarch64") || arch.contains("arm64") -> "arm64-v8a"
+                arch.contains("x86_64") || arch.contains("amd64") -> "x86_64"
+                arch.contains("arm") -> "armeabi-v7a"
+                else -> "universal"
+            }
+        val fileName = "HiFi-foss-androidApp-$abi-release.apk"
+        val cleanTag = tagName?.trim()?.takeIf { it.isNotEmpty() }
+        return if (cleanTag != null) {
+            val normalizedTag = if (cleanTag.startsWith("v")) cleanTag else "v$cleanTag"
+            "https://github.com/saferill/HiFi/releases/download/$normalizedTag/$fileName"
+        } else {
+            "https://github.com/saferill/HiFi/releases/latest/download/$fileName"
+        }
+    }
 
     private fun removeDevSuffix(versionName: String): String {
         return if (versionName.endsWith("-dev")) {

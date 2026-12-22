@@ -1,4 +1,4 @@
-﻿package com.hifi.music.utils
+package com.hifi.music.utils
 
 import com.eygraber.uri.Uri
 import com.maxrave.common.LibraryChipType
@@ -37,7 +37,7 @@ fun isAppLinkAvailable(
     youTubeLoggedIn: Boolean,
 ): Boolean {
     if (link.startsWith("https://", ignoreCase = true)) return true
-    if (!link.startsWith("HiFi://")) return false
+    if (!link.startsWith("HiFi://", ignoreCase = true)) return false
     val uri = runCatching { Uri.parse(link) }.getOrNull() ?: return false
     return isAppLinkAvailable(uri.host, libraryTabOf(uri), localTrackingOn, youTubeLoggedIn)
 }
