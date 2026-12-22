@@ -1,4 +1,4 @@
-﻿package com.hifi.music.service.backup
+package com.hifi.music.service.backup
 
 import android.content.ContentValues
 import android.content.Context
@@ -153,13 +153,15 @@ class AutoBackupWorker(
         val timestamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
         val fileName = "hifi_backup_$timestamp.zip"
 
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            Logger.w(TAG, "Auto-backup to MediaStore.Downloads requires Android 10+ (API 29)")
+            return false
+        }
         return try {
             val contentValues = ContentValues().apply {
                 put(MediaStore.Downloads.DISPLAY_NAME, fileName)
                 put(MediaStore.Downloads.MIME_TYPE, "application/zip")
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    put(MediaStore.Downloads.RELATIVE_PATH, "Download/HiFi")
-                }
+                put(MediaStore.Downloads.RELATIVE_PATH, "Download/HiFi")
             }
 
             val uri = context.contentResolver.insert(
@@ -183,6 +185,7 @@ class AutoBackupWorker(
     }
 
     private fun cleanupOldBackups(maxFiles: Int) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return
         try {
             val projection = arrayOf(
                 MediaStore.Downloads._ID,
@@ -190,17 +193,8 @@ class AutoBackupWorker(
                 MediaStore.Downloads.DATE_ADDED
             )
 
-            val selection = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                "${MediaStore.Downloads.RELATIVE_PATH} = ? AND ${MediaStore.Downloads.DISPLAY_NAME} LIKE ?"
-            } else {
-                "${MediaStore.Downloads.DISPLAY_NAME} LIKE ?"
-            }
-
-            val selectionArgs = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                arrayOf("Download/HiFi/", "HiFi_backup_%.zip")
-            } else {
-                arrayOf("HiFi_backup_%.zip")
-            }
+            val selection = "${MediaStore.Downloads.RELATIVE_PATH} = ? AND ${MediaStore.Downloads.DISPLAY_NAME} LIKE ?"
+            val selectionArgs = arrayOf("Download/HiFi/", "HiFi_backup_%.zip")
 
             val sortOrder = "${MediaStore.Downloads.DATE_ADDED} DESC"
 
