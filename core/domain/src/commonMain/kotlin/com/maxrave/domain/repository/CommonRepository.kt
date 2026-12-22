@@ -35,4 +35,6 @@ interface CommonRepository {
     suspend fun writeTextToFile(text: String, filePath: String): Boolean
 
     suspend fun getCookiesFromInternalDatabase(url: String, packageName: String): CookieItem
+
+    suspend fun refreshRemoteConfig(dataStoreManager: DataStoreManager, isDevBuild: Boolean = false)
 }

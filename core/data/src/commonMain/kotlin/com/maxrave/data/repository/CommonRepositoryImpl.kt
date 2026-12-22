@@ -182,6 +182,23 @@ internal class CommonRepositoryImpl(
                             if (secret.isNotBlank()) youTube.tidalClientSecret = secret
                         }
                 }
+            val playerClientsObserveJob =
+                launch {
+                    dataStoreManager
+                        .getString("remote_player_clients")
+                        .distinctUntilChanged()
+                        .collectLatest { raw ->
+                            val list =
+                                raw
+                                    ?.split(",")
+                                    ?.map { it.trim() }
+                                    ?.filter { it.isNotEmpty() }
+                                    .orEmpty()
+                            if (list.isNotEmpty()) {
+                                youTube.playerClients = list
+                            }
+                        }
+                }
             // Fetch job: pull the latest TIDAL credentials from GitHub raw on each launch
             // (async, non-blocking). On success we persist into DataStore; the observe job
             // above then propagates the new values into YouTube reactively.
@@ -207,6 +224,22 @@ internal class CommonRepositoryImpl(
                             dataStoreManager.putString(
                                 Promo.cacheKey(isDevBuild),
                                 config.promos?.toString() ?: "[]",
+                            )
+                            dataStoreManager.putString(
+                                if (isDevBuild) "remote_greeting_dev" else "remote_greeting",
+                                config.greeting?.toString() ?: "",
+                            )
+                            config.playerClients
+                                ?.map { it.trim() }
+                                ?.filter { it.isNotEmpty() }
+                                ?.takeIf { it.isNotEmpty() }
+                                ?.let { clients ->
+                                    youTube.playerClients = clients
+                                    dataStoreManager.putString("remote_player_clients", clients.joinToString(","))
+                                }
+                            dataStoreManager.putString(
+                                if (isDevBuild) "remote_radio_stations_dev" else "remote_radio_stations",
+                                config.radioStations?.toString() ?: "[]",
                             )
                         }.onFailure {
                             Logger.e("RemoteConfig", "TIDAL remote config fetch failed: ${it.message}")
@@ -383,6 +416,43 @@ internal class CommonRepositoryImpl(
                 packageName,
             )
         }
+
+    override suspend fun refreshRemoteConfig(dataStoreManager: DataStoreManager, isDevBuild: Boolean) {
+        withContext(Dispatchers.IO) {
+            youTube.getTidalRemoteConfig(dev = isDevBuild)
+                .onSuccess { config ->
+                    config.tidalClientId
+                        ?.takeIf { it.isNotBlank() }
+                        ?.let { dataStoreManager.setTidalClientId(it) }
+                    config.tidalClientSecret
+                        ?.takeIf { it.isNotBlank() }
+                        ?.let { dataStoreManager.setTidalClientSecret(it) }
+                    dataStoreManager.putString(
+                        Promo.cacheKey(isDevBuild),
+                        config.promos?.toString() ?: "[]",
+                    )
+                    dataStoreManager.putString(
+                        if (isDevBuild) "remote_greeting_dev" else "remote_greeting",
+                        config.greeting?.toString() ?: "",
+                    )
+                    config.playerClients
+                        ?.map { it.trim() }
+                        ?.filter { it.isNotEmpty() }
+                        ?.takeIf { it.isNotEmpty() }
+                        ?.let { clients ->
+                            youTube.playerClients = clients
+                            dataStoreManager.putString("remote_player_clients", clients.joinToString(","))
+                        }
+                    dataStoreManager.putString(
+                        if (isDevBuild) "remote_radio_stations_dev" else "remote_radio_stations",
+                        config.radioStations?.toString() ?: "[]",
+                    )
+                    Logger.d("RemoteConfig", "Remote config manually refreshed successfully")
+                }.onFailure {
+                    Logger.e("RemoteConfig", "Manual remote config refresh failed: ${it.message}")
+                }
+        }
+    }
 }
 
 private data class ProxyData(

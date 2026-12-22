@@ -13,6 +13,12 @@ data class Promo(
     val id: String? = null,
     /** Language code to portrait banner URL. "en" stands in for any language without its own. */
     val image: Map<String, String> = emptyMap(),
+    /** Optional localized dialog title for text-based promos when no image is provided. */
+    val title: Map<String, String> = emptyMap(),
+    /** Optional localized dialog message body for text-based promos when no image is provided. */
+    val text: Map<String, String> = emptyMap(),
+    /** Optional localized action button label for text-based promos. */
+    val button: Map<String, String> = emptyMap(),
     /** A HiFi:// deep link or an https:// page. */
     val link: String? = null,
     /** Lowest app version that understands [link], e.g. "2.3.0". */

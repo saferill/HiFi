@@ -91,6 +91,16 @@ internal class StreamRepositoryImpl(
         muxed: Boolean,
     ): Flow<String?> =
         flow {
+            if (videoId.startsWith("http://", ignoreCase = true) || videoId.startsWith("https://", ignoreCase = true)) {
+                LiveStreamRegistry.recordLiveStatus(videoId, true)
+                localDataSource.updateSongLiveStatus(videoId, true)
+                if (isDownloading) {
+                    Logger.i("Stream", "$videoId: direct live radio stream, refusing download")
+                    return@flow
+                }
+                emit(videoId)
+                return@flow
+            }
             val itag =
                 if (isDownloading) {
                     QUALITY.itagOf(dataStoreManager.downloadQuality.first())

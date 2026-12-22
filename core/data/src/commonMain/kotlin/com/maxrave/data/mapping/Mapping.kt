@@ -287,20 +287,27 @@ internal fun AlbumItem.toAlbumsResult(): AlbumsResult =
 // HiFi Lyrics Extension
 internal fun LyricsResponse.toLyrics(): Lyrics? =
     (
-        richSyncLyrics?.takeIf { it.isNotEmpty() }?.let {
-            parseRichSyncLyrics(it)
+        richSyncLyrics?.takeIf { it.isNotBlank() }?.let {
+            parseRichSyncLyrics(it).takeIf { parsed -> !parsed.lyrics?.lines.isNullOrEmpty() }
         }
-            ?: syncedLyrics?.let { if (it.isNotEmpty() && it.isNotBlank()) parseSyncedLyrics(it) else null }
-            ?: (
-                if (plainLyric.isNotEmpty() && plainLyric.isNotBlank()) {
-                    parseUnsyncedLyrics(plainLyric)
-                } else {
-                    null
-                }
-            )
+            ?: syncedLyrics?.takeIf { it.isNotBlank() }?.let {
+                parseSyncedLyrics(it).takeIf { parsed -> !parsed.lyrics?.lines.isNullOrEmpty() }
+            }
+            ?: plainLyric.takeIf { it.isNotBlank() }?.let {
+                parseUnsyncedLyrics(it)
+            }
     )?.toLyrics()
 
-internal fun TranslatedLyricsResponse.toLyrics(): Lyrics = parseSyncedLyrics(this.translatedLyric).toLyrics()
+internal fun TranslatedLyricsResponse.toLyrics(): Lyrics {
+    val parsed = parseSyncedLyrics(this.translatedLyric)
+    val resolved =
+        if (!parsed.lyrics?.lines.isNullOrEmpty() || this.translatedLyric.isBlank()) {
+            parsed
+        } else {
+            parseUnsyncedLyrics(this.translatedLyric)
+        }
+    return resolved.toLyrics()
+}
 
 internal fun SearchSuggestions.toDomainSearchSuggestions(): com.maxrave.domain.data.model.searchResult.SearchSuggestions =
     com.maxrave.domain.data.model.searchResult.SearchSuggestions(
