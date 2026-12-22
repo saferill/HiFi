@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="Song_and_artist_name">Песен • %1$s</string>
     <string name="playlist_and_author">Плейлист • %1$s</string>
@@ -272,7 +272,7 @@
     <string name="older_first">Най-стари</string>
     <string name="newer_first">Най-нови</string>
     <string name="added_date">Дата на добавяне</string>
-    <string name="credit_app">Опростено приложение за музика, което използва YouTube Music за бекенд \n\nHiFi е проект с отворен код, който стриймва музика от YouTube и YouTube Music без реклами и проследяване. HiFi идва с много функции:\n\n - Стрийминг \n - Текстове\n - Персонализиране на данните\n - и т. н… \n\nHiFi е безплатен и без реклами\n\nBuild с ❤️ от Tuan Minh Nguyen Duc (saferill)</string>
+    <string name="credit_app">Опростено приложение за музика, което използва YouTube Music за бекенд \n\nHiFi е проект с отворен код, който стриймва музика от YouTube и YouTube Music без реклами и проследяване. HiFi идва с много функции:\n\n - Стрийминг \n - Текстове\n - Персонализиране на данните\n - и т. н… \n\nHiFi е безплатен и без реклами\n\nBuild с ❤️ от Syafril (saferill)</string>
     <string name="issue_tracker">Тракър на задачи</string>
     <string name="featured_playlists">Избрани плейлисти</string>
     <string name="featured_inArtist">Участва в</string>

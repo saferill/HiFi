@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="Song_and_artist_name">曲 • %1$s</string>
     <string name="playlist_and_author">再生リスト • %1$s</string>
@@ -295,7 +295,7 @@
     <string name="older_first">古い順</string>
     <string name="newer_first">新しい順</string>
     <string name="added_date">追加日</string>
-    <string name="credit_app">バックエンドに YouTube ミュージックを使用するシンプルな音楽アプリ \n\nHiFi は、広告や追跡なしで YouTube や YouTube ミュージックから音楽をストリーミングするオープンソースのプロジェクトです。HiFi の豊富な機能:\n\n - 音楽のストリーミング \n - 歌詞の同期\n - あなたに最適化されたデータ\n - など... \n\nHiFi は常に無料、そして広告もなしです。\n\nTuan Minh Nguyen Duc (maxrave) が❤️を込めて開発しました</string>
+    <string name="credit_app">バックエンドに YouTube ミュージックを使用するシンプルな音楽アプリ \n\nHiFi は、広告や追跡なしで YouTube や YouTube ミュージックから音楽をストリーミングするオープンソースのプロジェクトです。HiFi の豊富な機能:\n\n - 音楽のストリーミング \n - 歌詞の同期\n - あなたに最適化されたデータ\n - など... \n\nHiFi は常に無料、そして広告もなしです。\n\nSyafril (maxrave) が❤️を込めて開発しました</string>
     <string name="issue_tracker">既知の問題一覧</string>
     <string name="featured_playlists">注目の再生リスト</string>
     <string name="featured_inArtist">おすすめ</string>
@@ -506,8 +506,6 @@
     <string name="if_you_enjoy_using_HiFi_star_HiFi_on_github_or_leave_a_review_on">HiFiで楽しんでいたら、GitHubで星マークを押すか、ここにレビューを投稿してください:</string>
     <string name="if_you_love_my_work_consider">"私のアプリを気に入ったら、 "</string>
     <string name="buying_me_a_coffee">コーヒーを一杯ご馳走してください。</string>
-    <string name="footguns_promo_title">私が陥ったすべての罠</string>
-    <string name="footguns_promo_message">HiFiでは、どのドキュメントにも書かれていないKotlinやComposeの落とし穴に悩まされ、何晩も費やしました。そのすべてをkotlin-footgunsに書き残したので、同じように時間を無駄にせずに済むはずです。もしあなたの時間を一晩でも救えたなら、星を付けてもらえるととても嬉しいです。</string>
     <string name="fade_audio_effect">フェードの音声エフェクト</string>
     <string name="disabled">無効</string>
     <string name="fade_audio_effect_duration">フェードの音声効果の長さ (ミリ秒) (0で無効)</string>

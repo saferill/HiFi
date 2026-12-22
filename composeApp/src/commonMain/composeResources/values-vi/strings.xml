@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="Song_and_artist_name">Bài hát • %1$s</string>
     <string name="playlist_and_author">Danh sách phát • %1$s</string>
@@ -508,8 +508,6 @@
     <string name="if_you_enjoy_using_HiFi_star_HiFi_on_github_or_leave_a_review_on">Nếu bạn yêu thích HiFi, sao HiFi trên GitHub hoặc để lại một đánh giá trên</string>
     <string name="if_you_love_my_work_consider">"Nếu bạn cảm thấy yêu thích những gì tôi làm, có thể "</string>
     <string name="buying_me_a_coffee">mua cho tôi một ly cà phê.</string>
-    <string name="footguns_promo_title">Mỗi cái bẫy tôi rơi vào</string>
-    <string name="footguns_promo_message">HiFi đã khiến tôi mất rất nhiều đêm sử dụng bẫy Kotlin và Compose mà chưa có tài liệu nào cảnh báo tôi. Tôi đã viết từng điều trong số đó bằng kotlin-footguns, để bạn không bị thua trong những đêm tương tự. Nếu nó cứu được dù chỉ một người trong số các bạn, một ngôi sao sẽ có ý nghĩa rất lớn đối với tôi.</string>
     <string name="fade_audio_effect">Hiệu ứng làm mờ âm thanh</string>
     <string name="disabled">Tắt</string>
     <string name="fade_audio_effect_duration">Thời gian làm mờ âm thanh (ms) (Đưa về 0 để tắt)</string>

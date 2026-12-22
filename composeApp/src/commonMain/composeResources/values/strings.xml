@@ -305,9 +305,9 @@
     <string name="older_first">Older First</string>
     <string name="newer_first">Newer First</string>
     <string name="added_date">Added date</string>
-    <string name="credit_app">A simple music app using YouTube Music for backend \n\nHiFi is an open source project to stream music from YouTube and YouTube Music without ads and tracking. HiFi provides many features:\n\n - Streaming music \n - Synced lyrics\n - Personalize data\n - etc… \n\nHiFi is always free and no ads\n\nBuild with ❤️ from Tuan Minh Nguyen Duc (saferill)</string>
+    <string name="credit_app">A simple music app using YouTube Music for backend \n\nHiFi is an open source project to stream music from YouTube and YouTube Music without ads and tracking. HiFi provides many features:\n\n - Streaming music \n - Synced lyrics\n - Personalize data\n - etc… \n\nHiFi is always free and no ads\n\nBuild with ❤️ from Syafril (saferill)</string>
     <string name="issue_tracker">Issue Tracker</string>
-    <string name="copyright" translatable="false">©2023-%1$s Tuan Minh Nguyen Duc (saferill)</string>
+    <string name="copyright" translatable="false">©2023-%1$s Syafril (saferill)</string>
     <string name="featured_playlists">Featured Playlists</string>
     <string name="podcasts" translatable="false">Podcasts</string>
     <string name="featured_inArtist">Featured on</string>
@@ -436,6 +436,7 @@
     <string name="theme">Theme</string>
     <string name="theme_mode_system">System default</string>
     <string name="theme_mode_dark">Dark</string>
+    <string name="theme_mode_amoled">AMOLED</string>
     <string name="theme_mode_light">Light</string>
     <string name="now_playing_style">Now Playing style</string>
     <string name="now_playing_style_spotify">Classic</string>
@@ -541,11 +542,11 @@
     <string name="later">Later</string>
     <string name="give_a_star">Give a star</string>
     <string name="enjoying_HiFi">Enjoying HiFi</string>
-    <string name="if_you_enjoy_using_HiFi_star_HiFi_on_github_or_leave_a_review_on">If you enjoy using HiFi, star HiFi on GitHub or leave a review on</string>
-    <string name="if_you_love_my_work_consider">"If you love my work, consider "</string>
-    <string name="buying_me_a_coffee">buying me a coffee.</string>
-    <string name="footguns_promo_title">Every trap I fell into</string>
-    <string name="footguns_promo_message">HiFi cost me a lot of nights on Kotlin and Compose traps that no doc ever warned me about. I wrote every one of them down in kotlin-footguns, so you don't lose the same nights. If it saves even one of yours, a star would mean a lot to me.</string>
+    <string name="if_you_enjoy_using_HiFi_star_HiFi_on_github_or_leave_a_review_on">If you enjoy using HiFi, please give a star or leave feedback on</string>
+    <string name="if_you_love_my_work_consider">"Explore more of my projects at "</string>
+    <string name="buying_me_a_coffee">syafril.pages.dev</string>
+    <string name="footguns_promo_title">Discover Al-Huda by Syafril</string>
+    <string name="footguns_promo_message">Check out Al-Huda, a clean, ad-free, open-source Islamic companion app crafted by Syafril with Al-Quran, accurate prayer times, Qibla compass, and daily dhikr. If you find it useful, a star on GitHub would mean a lot!</string>
     <string name="fade_audio_effect">Fade audio effect</string>
     <string name="disabled">Disable</string>
     <string name="fade_audio_effect_duration">Fade audio effect duration (ms) (Set to 0 for disable)</string>

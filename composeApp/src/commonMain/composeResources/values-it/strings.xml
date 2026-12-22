@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="Song_and_artist_name">Brano • %1$s</string>
     <string name="playlist_and_author">Playlist • %1$s</string>
@@ -296,7 +296,7 @@
     <string name="older_first">Prima i più datati</string>
     <string name="newer_first">Prima i più recenti</string>
     <string name="added_date">Data aggiunta</string>
-    <string name="credit_app">Una semplice app musicale che utilizza YouTube Music come backend \n\nHiFi è un progetto open source per lo streaming di musica da YouTube e YouTube Music senza pubblicità e tracciamento. HiFi offre molte funzionalità:\n\n - Musica in streaming\n - Testi sincronizzati\n - Personalizza dati\n - ecc... \n\nHiFi è sempre gratuito e senza pubblicità\n\nCrea con ❤️ di Tuan Minh Nguyen Duc (saferill)</string>
+    <string name="credit_app">Una semplice app musicale che utilizza YouTube Music come backend \n\nHiFi è un progetto open source per lo streaming di musica da YouTube e YouTube Music senza pubblicità e tracciamento. HiFi offre molte funzionalità:\n\n - Musica in streaming\n - Testi sincronizzati\n - Personalizza dati\n - ecc... \n\nHiFi è sempre gratuito e senza pubblicità\n\nCrea con ❤️ di Syafril (saferill)</string>
     <string name="issue_tracker">Rilevatore di problemi</string>
     <string name="featured_playlists">Playlist in primo piano</string>
     <string name="featured_inArtist">In primo piano</string>

@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="Song_and_artist_name">Mahnı • %1$s</string>
     <string name="playlist_and_author">Səsləndirmə siyahısı • %1$s</string>
@@ -254,7 +254,7 @@
     <string name="suggest">Tövsiyə</string>
     <string name="reload">Təkrar yüklə</string>
     <string name="added_date">Əlavə edilmə tarixi</string>
-    <string name="credit_app">Geri çıxış üçün YouTube Music işlədən sadə musiqi tətbiqi \n\nHiFi reklam və izləmə olmadan YouTube və YouTube Music-dən musiqi yayımlamaq üçün açıq mənbə layihədir. HiFi bir çox xüsusiyyətləri təmin edir:\n\n - Musiqi yayımı\n - Sinxronlaşdırılan lirika\n - Məlumatları fərdiləşdir\n - və s... \n\nHiFi həmişə pulsuzdur və reklam yoxdur\n\nTuan Minh Nguyen Duc (saferill) ❤️- ilə qurur</string>
+    <string name="credit_app">Geri çıxış üçün YouTube Music işlədən sadə musiqi tətbiqi \n\nHiFi reklam və izləmə olmadan YouTube və YouTube Music-dən musiqi yayımlamaq üçün açıq mənbə layihədir. HiFi bir çox xüsusiyyətləri təmin edir:\n\n - Musiqi yayımı\n - Sinxronlaşdırılan lirika\n - Məlumatları fərdiləşdir\n - və s... \n\nHiFi həmişə pulsuzdur və reklam yoxdur\n\nSyafril (saferill) ❤️- ilə qurur</string>
     <string name="issue_tracker">Problem İzləyici</string>
     <string name="featured_playlists">Xüsusi Pleylistlər</string>
     <string name="featured_inArtist">Seçilənlər</string>

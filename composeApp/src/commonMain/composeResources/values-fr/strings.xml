@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="Song_and_artist_name">Titre • %1$s</string>
     <string name="playlist_and_author">Liste de lecture • %1$s</string>
@@ -297,7 +297,7 @@
     <string name="older_first">Les plus anciens en premier</string>
     <string name="newer_first">Les plus récents en premier</string>
     <string name="added_date">Date d'ajout</string>
-    <string name="credit_app">Une application musicale simple utilisant YouTube Music pour le backend \n\nHiFi est un projet open source pour diffuser de la musique à partir de YouTube et YouTube Music sans publicité ni suivi. HiFi offre de nombreuses fonctionnalités :\n\n - Streaming de musique \n - Paroles synchronisées\n - Personnaliser les données\n - etc… \n\nHiFi est toujours gratuit et sans publicité\n\nConstruit avec ❤️ de Tuan Minh Nguyen Duc (saferill)</string>
+    <string name="credit_app">Une application musicale simple utilisant YouTube Music pour le backend \n\nHiFi est un projet open source pour diffuser de la musique à partir de YouTube et YouTube Music sans publicité ni suivi. HiFi offre de nombreuses fonctionnalités :\n\n - Streaming de musique \n - Paroles synchronisées\n - Personnaliser les données\n - etc… \n\nHiFi est toujours gratuit et sans publicité\n\nConstruit avec ❤️ de Syafril (saferill)</string>
     <string name="issue_tracker">Suivi des problèmes</string>
     <string name="featured_playlists">Playlists à la une</string>
     <string name="featured_inArtist">Présenté sur</string>
@@ -509,8 +509,6 @@
     <string name="if_you_enjoy_using_HiFi_star_HiFi_on_github_or_leave_a_review_on">Si vous appréciez HiFi, ajoutez-le à vos favoris sur GitHub ou laissez un avis sur</string>
     <string name="if_you_love_my_work_consider">"Si vous appréciez mon travail, pensez à "</string>
     <string name="buying_me_a_coffee">m'offrir un café.</string>
-    <string name="footguns_promo_title">Tous les pièges dans lesquels je suis tombé</string>
-    <string name="footguns_promo_message">HiFi m'a coûté de nombreuses nuits passées à me débattre avec les pièges de Kotlin et de Compose dont aucune documentation ne m'avait jamais prévenu. Je les ai tous répertoriés dans « kotlin-footguns », pour que vous n'ayez pas à passer les mêmes nuits blanches. Si cela vous en épargne ne serait-ce qu'une seule, une étoile signifierait beaucoup pour moi.</string>
     <string name="fade_audio_effect">Effet audio de fondu</string>
     <string name="disabled">Désactiver</string>
     <string name="fade_audio_effect_duration">Durée de l'effet de fondu audio (ms) (Régler sur 0 pour le désactiver)</string>

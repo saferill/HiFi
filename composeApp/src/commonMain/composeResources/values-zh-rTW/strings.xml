@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="Song_and_artist_name">單曲 • %1$s</string>
     <string name="playlist_and_author">播放清單 • %1$s</string>
@@ -289,7 +289,7 @@
     <string name="older_first">由舊至新</string>
     <string name="newer_first">最新作品</string>
     <string name="added_date">已添加日期</string>
-    <string name="credit_app">HiFi是一個開放原始碼、零廣告、使用YouTube Music作為後端的簡單音樂應用程式 \n\n用於從YouTube和YouTube Music串流音樂。HiFi提供許多功能：\n\n - 串流音樂\n - 同步歌詞\n - 個人化資料\n - 等等... \n\nHiFi總是免費，無廣告\n\n由Tuan Minh Nguyen Duc (maxrave) 開發 ❤️</string>
+    <string name="credit_app">HiFi是一個開放原始碼、零廣告、使用YouTube Music作為後端的簡單音樂應用程式 \n\n用於從YouTube和YouTube Music串流音樂。HiFi提供許多功能：\n\n - 串流音樂\n - 同步歌詞\n - 個人化資料\n - 等等... \n\nHiFi總是免費，無廣告\n\n由Syafril (maxrave) 開發 ❤️</string>
     <string name="issue_tracker">回報問題</string>
     <string name="featured_playlists">精選播放清單</string>
     <string name="featured_inArtist">已發布</string>
@@ -500,8 +500,6 @@
     <string name="if_you_enjoy_using_HiFi_star_HiFi_on_github_or_leave_a_review_on">如果你享受使用HiFi，就在GitHub給個星或者評論吧</string>
     <string name="if_you_love_my_work_consider">"若你認可我的工作，考慮 "</string>
     <string name="buying_me_a_coffee">請我喝杯咖啡。</string>
-    <string name="footguns_promo_title">我跌入的每個陷阱</string>
-    <string name="footguns_promo_message">HiFi讓我浪費了無數個夜晚在Kotlin和Compose的陷阱上，而這些陷阱沒有任何文件警告過我。我把它們全都記錄在了 kotlin-footguns裡，這樣你們就不會白白浪費時間了。如果它能幫你們節省哪怕一個夜晚，我都會非常感激。</string>
     <string name="fade_audio_effect">淡入/淡出音頻效果</string>
     <string name="disabled">停用</string>
     <string name="fade_audio_effect_duration">音訊淡入淡出效果持續時間（毫秒）（設為 0 表示停用）</string>

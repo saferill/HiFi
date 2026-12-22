@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="Song_and_artist_name">Lagu • %1$s</string>
     <string name="playlist_and_author">Playlist • %1$s</string>
@@ -172,7 +172,7 @@
     <string name="save_last_played">Simpan Terakhir Diputar</string>
     <string name="save_last_played_track_and_queue">Menyimpan lagu yang terakhir diputar dan antrean</string>
     <string name="update_available">Pembaruan baru tersedia</string>
-    <string name="update_message">"Versi %1$s tersedia\nRilis: %2$s\nLog diubah: \n%3$s "</string>
+    <string name="update_message">Versi %1$s tersedia\nRilis: %2$s\n</string>
     <string name="check_for_update">Cek versi terbaru</string>
     <string name="last_checked_at">Terakhir diperiksa pada %1$s</string>
     <string name="checking">Memeriksa</string>
@@ -204,7 +204,7 @@
     <string name="customactivityoncrash_error_activity_error_details_copied">Tersalin ke papan klip</string>
     <string name="customactivityoncrash_error_activity_error_details_clipboard_label">Informasi kesalahan</string>
     <string name="no_update">Versi ini adalah yang terbaru</string>
-    <string name="sleep_timer">Pengatur Waktu Tidur - %1$ menit</string>
+    <string name="sleep_timer">Pengatur Waktu Tidur - %1$s menit</string>
     <string name="sleep_timer_off">Atur Waktu Tidur</string>
     <string name="sleep_minutes">Waktu hitung mundur (menit)</string>
     <string name="set">Atur</string>
@@ -259,7 +259,7 @@
     <string name="suggest">Saran</string>
     <string name="reload">Memuat ulang</string>
     <string name="added_date">Tanggal ditambahkan</string>
-    <string name="credit_app">Aplikasi musik sederhana yang menggunakan YouTube Music untuk backend \n\nHiFi adalah proyek sumber terbuka untuk streaming musik dari YouTube dan YouTube Music tanpa iklan dan pelacakan. HiFi menyediakan banyak fitur:\n\n - Streaming musik\n - Lirik yang disinkronkan\n - Personalisasi data\n - dll... \n\nHiFi selalu gratis dan tidak ada iklan\n\nDibangun dengan ❤️ oleh Tuan Minh Nguyen Duc (saferill)</string>
+    <string name="credit_app">Aplikasi musik sederhana yang menggunakan YouTube Music untuk backend \n\nHiFi adalah proyek sumber terbuka untuk streaming musik dari YouTube dan YouTube Music tanpa iklan dan pelacakan. HiFi menyediakan banyak fitur:\n\n - Streaming musik\n - Lirik yang disinkronkan\n - Personalisasi data\n - dll... \n\nHiFi selalu gratis dan tidak ada iklan\n\nDibangun dengan ❤️ oleh Syafril (saferill)</string>
     <string name="issue_tracker">Pelacak Masalah</string>
     <string name="featured_playlists">Rekomendasi Playlist</string>
     <string name="featured_inArtist">Termasuk di</string>
@@ -338,4 +338,9 @@
     <string name="party">Pesta</string>
     <string name="commute">Perjalanan</string>
     <string name="focus">Fokus</string>
+    <string name="enjoying_HiFi">Menikmati HiFi?</string>
+    <string name="if_you_enjoy_using_HiFi_star_HiFi_on_github_or_leave_a_review_on">Jika kamu suka menggunakan HiFi, beri bintang atau masukan di</string>
+    <string name="if_you_love_my_work_consider">"Lihat karya dan proyek lainnya di "</string>
+    <string name="footguns_promo_title">Kenali Al-Huda karya Syafril</string>
+    <string name="footguns_promo_message">Coba juga Al-Huda, aplikasi pendamping ibadah Muslim open-source bebas iklan karya Syafril dengan Al-Quran lengkap, jadwal sholat akurat, kompas kiblat, dan dzikir harian. Jangan lupa beri bintang di GitHub ya!</string>
 </resources>

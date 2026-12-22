@@ -283,7 +283,7 @@
     <string name="older_first">Terlama dulu</string>
     <string name="newer_first">Terbaru dulu</string>
     <string name="added_date">Tanggal ditambahkan</string>
-    <string name="credit_app">Aplikasi musik sederhana yang menggunakan YouTube Music untuk backend \n\nHiFi adalah proyek sumber terbuka untuk streaming musik dari YouTube dan YouTube Music tanpa iklan dan pelacakan. HiFi menyediakan banyak fitur:\n\n - Streaming musik\n - Lirik yang disinkronkan\n - Personalisasi data\n - dll... \n\nHiFi selalu gratis dan tidak ada iklan\n\nDibangun dengan ❤️ oleh Tuan Minh Nguyen Duc (saferill)</string>
+    <string name="credit_app">Aplikasi musik sederhana yang menggunakan YouTube Music untuk backend \n\nHiFi adalah proyek sumber terbuka untuk streaming musik dari YouTube dan YouTube Music tanpa iklan dan pelacakan. HiFi menyediakan banyak fitur:\n\n - Streaming musik\n - Lirik yang disinkronkan\n - Personalisasi data\n - dll... \n\nHiFi selalu gratis dan tidak ada iklan\n\nDibangun dengan ❤️ oleh Syafril (saferill)</string>
     <string name="issue_tracker">Pelacakan Masalah</string>
     <string name="featured_playlists">Daftar Putar Unggulan</string>
     <string name="featured_inArtist">Termasuk di</string>
@@ -356,6 +356,7 @@
     <string name="theme">Tema</string>
     <string name="theme_mode_system">Bawaan sistem</string>
     <string name="theme_mode_dark">Gelap</string>
+    <string name="theme_mode_amoled">AMOLED</string>
     <string name="theme_mode_light">Terang</string>
     <string name="theme_color">Warna tema</string>
     <string name="theme_color_default">Bawaan</string>
@@ -421,9 +422,9 @@
     <string name="other_version">Versi lainnya</string>
     <string name="later">Nanti</string>
     <string name="give_a_star">Berikan bintang</string>
-    <string name="enjoying_HiFi">Menikmati HiFi</string>
-    <string name="if_you_enjoy_using_HiFi_star_HiFi_on_github_or_leave_a_review_on">Jika Anda menikmati penggunaan HiFi, beri bintang pada HiFi di GitHub atau tinggalkan ulasan di sana</string>
-    <string name="if_you_love_my_work_consider">"Jika Anda menyukai karya saya, pertimbangkan "</string>
+    <string name="enjoying_HiFi">Menikmati HiFi?</string>
+    <string name="if_you_enjoy_using_HiFi_star_HiFi_on_github_or_leave_a_review_on">Jika kamu suka menggunakan HiFi, beri bintang atau masukan di</string>
+    <string name="if_you_love_my_work_consider">"Lihat karya dan proyek lainnya di "</string>
     <string name="buying_me_a_coffee">membelikanku secangkir kopi.</string>
     <string name="fade_audio_effect">Efek audio memudar</string>
     <string name="disabled">Nonaktifkan</string>
@@ -581,4 +582,6 @@
     <string name="month_full_oct">Oktober</string>
     <string name="month_full_nov">November</string>
     <string name="month_full_dec">Desember</string>
+    <string name="footguns_promo_title">Kenali Al-Huda karya Syafril</string>
+    <string name="footguns_promo_message">Coba juga Al-Huda, aplikasi pendamping ibadah Muslim open-source bebas iklan karya Syafril dengan Al-Quran lengkap, jadwal sholat akurat, kompas kiblat, dan dzikir harian. Jangan lupa beri bintang di GitHub ya!</string>
 </resources>

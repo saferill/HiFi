@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="Song_and_artist_name">שיר • %1$s</string>
     <string name="playlist_and_author">רשימת השמעה • %1$s</string>
@@ -172,7 +172,7 @@
     <string name="save_last_played">שמור הושמע לאחרונה</string>
     <string name="save_last_played_track_and_queue">שמור את הרצועה האחרונה שהושמעה ואת התור</string>
     <string name="update_available">עדכון חדש זמין</string>
-    <string name="update_message">"גרסה %1$s זמין\nלשחרר:%2$s\nיומני שינוי:\n%3$s "</string>
+    <string name="update_message">גרסה %1$s זמין\nלשחרר: %2$s\n</string>
     <string name="check_for_update">בדוק עדכונים</string>
     <string name="last_checked_at">נבדק לאחרונה ב %1$s</string>
     <string name="checking">בודק</string>
@@ -260,7 +260,7 @@
     <string name="reload">טען מחדש</string>
     <string name="added_date">נוסף תאריך</string>
     <string name="credit_app">אפליקציית מוזיקה פשוטה באמצעות YouTube Music עבור backend \n\nHiFi הוא פרויקט קוד פתוח להזרמת מוזיקה מ-YouTube ו-YouTube Music ללא מודעות ומעקב. HiFi מספקת תכונות רבות:\n\n - הזרמת מוזיקה \n - מילים מסונכרנות\n - התאמה אישית של נתונים\n - אקו… \n\n
-HiFi תמיד בחינם וללא פרסומות\n\nבונה מ ❤️מ-Tuan Minh Nguyen Duc (saferill)</string>
+HiFi תמיד בחינם וללא פרסומות\n\nבונה מ ❤️מ-Syafril (saferill)</string>
     <string name="issue_tracker">מעקב סוגיות</string>
     <string name="featured_playlists">רשימות השמעה נבחרות</string>
     <string name="featured_inArtist">מצורף ב</string>
