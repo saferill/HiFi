@@ -30,11 +30,8 @@ Official builds are available on the [Releases](https://github.com/saferill/HiFi
 
 | OS | Package | Arch | Details |
 | :--- | :--- | :--- | :--- |
-| **Windows** | [`HiFi-2.3.2-Setup.exe`](https://github.com/saferill/HiFi/releases/latest/download/HiFi-2.3.2-Setup.exe) | x64 | Inno Setup installer with Desktop & Start Menu shortcuts |
-| **Android** | [`HiFi-arm64-v8a.apk`](https://github.com/saferill/HiFi/releases/latest/download/androidApp-arm64-v8a-release.apk) | ARM64 | Recommended for most modern Android devices |
-| **Android** | [`HiFi-universal.apk`](https://github.com/saferill/HiFi/releases/latest/download/androidApp-universal-release.apk) | All | Universal package compatible with all Android devices |
-| **Android** | [`HiFi-armeabi-v7a.apk`](https://github.com/saferill/HiFi/releases/latest/download/androidApp-armeabi-v7a-release.apk) | ARMv7 | Legacy 32-bit Android devices |
-| **Android** | [`HiFi-x86_64.apk`](https://github.com/saferill/HiFi/releases/latest/download/androidApp-x86_64-release.apk) | x86_64 | Android emulators & ChromeOS |
+| **Android (FOSS)** | [`HiFi-foss-androidApp-universal-release.apk`](https://github.com/saferill/HiFi/releases/latest/download/HiFi-foss-androidApp-universal-release.apk) | Universal | Compatible with all Android devices (ARM64, ARMv7, x86_64) |
+| **Windows (FOSS)** | [`HiFi-2.3.3-Windows-x64-Portable.zip`](https://github.com/saferill/HiFi/releases/latest/download/HiFi-2.3.3-Windows-x64-Portable.zip) | x64 | Portable archive — extract and run, no installer required |
 
 ## Screenshots
 
@@ -115,15 +112,12 @@ HiFi/
 ```
 Output: `androidApp/build/outputs/apk/release/`
 
-### Build Windows Installer
+### Build Windows Portable (FOSS)
 ```bash
-# Generate unpacked application directory
-./gradlew :desktopApp:packageAppImage
-
-# Compile installer executable
-iscc scripts/windows/HiFi-setup.iss
+# Generate portable application directory
+./gradlew :desktopApp:createDistributable -PisFullBuild=false --no-configuration-cache
 ```
-Output: `release_builds/windows/HiFi-2.3.2-Setup.exe`
+Output: `desktopApp/build/compose/binaries/main/app/HiFi/`
 
 ## FAQ & Troubleshooting
 
