@@ -155,6 +155,9 @@
     <string name="delete_song_from_playlist">Hapus lagu ini dari daftar putar</string>
     <string name="log_in">Masuk</string>
     <string name="log_in_to_YouTube">Masuk ke YouTube</string>
+    <string name="youtube_session_expired_title">Sesi YouTube berakhir</string>
+    <string name="youtube_session_expired_message">HiFi tidak lagi bisa menggunakan akun YouTube kamu. Masuk ulang agar pustaka, playlist, dan rekomendasi tetap sinkron.</string>
+    <string name="youtube_session_expired_sign_in">Masuk lagi</string>
     <string name="log_in_to_get_personally_data">Masuk untuk mendapatkan data pribadi</string>
     <string name="login_success">Berhasil masuk</string>
     <string name="login_failed">Gagal masuk</string>

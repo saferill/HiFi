@@ -51,6 +51,7 @@ import com.maxrave.domain.mediaservice.handler.RepeatState
 import com.maxrave.domain.mediaservice.handler.SimpleMediaState
 import com.maxrave.domain.mediaservice.handler.SleepTimerState
 import com.maxrave.domain.mediaservice.handler.addToQueueBlock
+import com.maxrave.domain.repository.AccountRepository
 import com.maxrave.domain.repository.AlbumRepository
 import com.maxrave.domain.repository.CacheRepository
 import com.maxrave.domain.repository.CommonRepository
@@ -148,6 +149,46 @@ class SharedViewModel(
 
     private val appIdentity: AppIdentity by inject()
     private val commonRepository: CommonRepository by inject()
+    private val accountRepository: AccountRepository by inject()
+
+    private val _youTubeSessionExpired = MutableStateFlow(false)
+    val youTubeSessionExpired: StateFlow<Boolean> = _youTubeSessionExpired.asStateFlow()
+
+    fun dismissYouTubeSessionExpired() {
+        _youTubeSessionExpired.value = false
+    }
+
+    private var youTubeSessionChecked = false
+
+    fun checkYouTubeSession() {
+        if (youTubeSessionChecked) return
+        youTubeSessionChecked = true
+        viewModelScope.launch {
+            val signIn =
+                combine(
+                    dataStoreManager.loggedIn,
+                    dataStoreManager.cookie,
+                    dataStoreManager.authUser,
+                    dataStoreManager.pageId,
+                ) { loggedIn, cookie, authUser, pageId ->
+                    Triple(cookie, authUser, pageId).takeIf { loggedIn == TRUE && cookie.isNotBlank() }
+                }
+            val checked = signIn.first()
+            val response =
+                checked?.let { (cookie, authUser, pageId) ->
+                    accountRepository.isYouTubeSessionValid(cookie, authUser, pageId.ifEmpty { null }).first()
+                }
+            if (response !is Resource.Success || signIn.first() != checked) {
+                youTubeSessionChecked = false
+                return@launch
+            }
+            if (response.data == false) {
+                _youTubeSessionExpired.value = true
+                signIn.firstOrNull { it != checked }
+                _youTubeSessionExpired.value = false
+            }
+        }
+    }
 
     fun refreshRemoteConfig() {
         viewModelScope.launch {

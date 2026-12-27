@@ -172,6 +172,9 @@
     <string name="delete_song_from_playlist">Delete this song from playlist</string>
     <string name="log_in">Log in</string>
     <string name="log_in_to_YouTube">Log in to YouTube</string>
+    <string name="youtube_session_expired_title">YouTube sign-in expired</string>
+    <string name="youtube_session_expired_message">HiFi can no longer use your YouTube account. Your library, playlists and recommendations need you to sign in again.</string>
+    <string name="youtube_session_expired_sign_in">Sign in again</string>
     <string name="log_in_to_get_personally_data">Log in to get personally data</string>
     <string name="login_success">Login success</string>
     <string name="login_failed">Login failed</string>
@@ -761,13 +764,13 @@
     <string name="audio_output_hdmi">HDMI</string>
     <string name="import_data">Import playlists</string>
     <string name="import_playlists_from_other_apps">Import playlists from another app</string>
-    <string name="import_data_intro">Import brings in playlists converted from Spotify or another YT Music client app.\nConverting tool: https://www.HiFi.org/tools\nIn HiFi, only playlist files in our own format can be imported</string>
+    <string name="import_data_intro">Import brings in playlists exported from HiFi or compatible JSON/M3U files.\nMore info: https://saferill.github.io/HiFi-web/#import-guide\nIn HiFi, only supported playlist files can be imported</string>
     <string name="import_reading_file">Reading file…</string>
     <string name="import_progress_songs">%1$d of %2$d songs</string>
     <string name="import_result">Created %1$d playlists and imported %2$d songs.</string>
     <string name="import_result_skipped">%1$d entries were skipped because their song was missing from the file.</string>
     <string name="import_failed">Import failed</string>
-    <string name="import_invalid_file">This file is not a valid HiFi import file. Convert your library at HiFi.org first.</string>
+    <string name="import_invalid_file">This file is not a valid HiFi import file. Visit https://saferill.github.io/HiFi-web/#import-guide for supported formats.</string>
     <string name="analytics">Analytics</string>
     <string name="select_all">Select all</string>
     <string name="n_selected">%1$d selected</string>
@@ -942,7 +945,7 @@
     <string name="login_sync_code_expired">The code on your computer has expired. Show a new one and scan again.</string>
     <string name="login_sync_failed">Something went wrong. Please try again.</string>
     <string name="modified_build_title">Unofficial app</string>
-    <string name="modified_build_message">You are using an unofficial copy of HiFi that was modified or repackaged by someone else. It cannot be used. Download the official version from HiFi.org.</string>
+    <string name="modified_build_message">You are using an unofficial copy of HiFi that was modified or repackaged by someone else. It cannot be used. Download the official version from https://saferill.github.io/HiFi-web/.</string>
     <string name="taste_title">What's your music taste?</string>
     <string name="taste_invite">Let AI read the last 12 months of your listening and tell you.</string>
     <string name="taste_loading_title">Reading your music taste…</string>

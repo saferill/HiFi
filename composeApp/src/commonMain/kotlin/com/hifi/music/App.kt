@@ -56,6 +56,8 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogProperties
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -91,6 +93,7 @@ import com.hifi.music.ui.navigation.destination.library.MixForYouDestination
 import com.hifi.music.ui.navigation.destination.list.AlbumDestination
 import com.hifi.music.ui.navigation.destination.list.ArtistDestination
 import com.hifi.music.ui.navigation.destination.list.PlaylistDestination
+import com.hifi.music.ui.navigation.destination.login.LoginDestination
 import com.hifi.music.ui.navigation.destination.player.FullscreenDestination
 import com.hifi.music.ui.navigation.graph.AppNavigationGraph
 import com.hifi.music.ui.screen.MiniPlayer
@@ -138,6 +141,9 @@ import com.hifi.music.generated.resources.unknown
 import com.hifi.music.generated.resources.update_available
 import com.hifi.music.generated.resources.update_message
 import com.hifi.music.generated.resources.yes
+import com.hifi.music.generated.resources.youtube_session_expired_message
+import com.hifi.music.generated.resources.youtube_session_expired_sign_in
+import com.hifi.music.generated.resources.youtube_session_expired_title
 import kotlin.time.ExperimentalTime
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalTime::class, ExperimentalFoundationApi::class)
@@ -157,6 +163,11 @@ fun App(
     val updateData by viewModel.updateResponse.collectAsStateWithLifecycle()
     val intent by viewModel.intent.collectAsStateWithLifecycle()
     val showNotificationPermissionDialog by viewModel.showNotificationPermissionDialog.collectAsStateWithLifecycle()
+    val youTubeSessionExpired by viewModel.youTubeSessionExpired.collectAsStateWithLifecycle()
+
+    LifecycleEventEffect(Lifecycle.Event.ON_START) {
+        viewModel.checkYouTubeSession()
+    }
 
     val isLiquidGlassEnabled by viewModel.getEnableLiquidGlass().collectAsStateWithLifecycle(DataStoreManager.FALSE)
     // Analytics only makes sense with local tracking on, so its tab follows that setting.
@@ -246,23 +257,20 @@ fun App(
                 // of it. The token is handed straight to the shared view model, and the screen
                 // closes itself when it sees a session key appear.
                 token?.let { viewModel.completeLastfmLogin(it) }
-            } else if (data.host == "HiFi.org" || data.scheme == "HiFi" || data.scheme == "hifi") {
-                // https://HiFi.org/app/watch?v=VIDEO_ID
-                // https://HiFi.org/app/playlist?list=PLAYLIST_ID
-                // https://HiFi.org/app/channel/CHANNEL_ID
-                // hifi://watch?v=VIDEO_ID  (host="watch", no path)
-                // hifi://playlist?list=PLAYLIST_ID
-                // hifi://channel/CHANNEL_ID
+            } else if (data.host == "saferill.github.io" || data.scheme == "HiFi" || data.scheme == "hifi") {
+                // https://saferill.github.io/HiFi-web/app/watch?v=VIDEO_ID
+                // hifi://watch?v=VIDEO_ID (host="watch", no path)
                 val segments = data.pathSegments
-                // For HiFi.org: segments = ["app", "watch"] → appPath = segments[1]
-                // For hifi:// or HiFi://: host IS the appPath (e.g. host="watch"), segments = []
+                val appIdx = segments.indexOf("app")
                 val appPath =
                     if (data.scheme == "HiFi" || data.scheme == "hifi") {
                         data.host
+                    } else if (appIdx >= 0) {
+                        segments.getOrNull(appIdx + 1)
                     } else {
-                        segments.getOrNull(1)
+                        null
                     }
-                Logger.d("MainActivity", "HiFi.org deep link, appPath: $appPath")
+                Logger.d("MainActivity", "HiFi deep link, appPath: $appPath")
                 // A path added to the when below must also go into APP_LINK_PATHS in AppLinks.kt.
                 // Some screens exist only with local tracking on or while signed in to YouTube; see
                 // isAppLinkAvailable. Read before setIntent(null): clearing the intent changes this
@@ -291,13 +299,15 @@ fun App(
                     }
 
                     "channel", "c" -> {
-                        // HiFi://channel/UCxxx → segments = ["UCxxx"]
-                        // HiFi.org/app/channel/UCxxx → segments = ["app", "channel", "UCxxx"]
+                        // hifi://channel/UCxxx → segments = ["UCxxx"]
+                        // saferill.github.io/HiFi-web/app/channel/UCxxx → segments after "app"
                         val artistId =
                             if (data.scheme == "HiFi" || data.scheme == "hifi") {
                                 segments.firstOrNull()
+                            } else if (appIdx >= 0) {
+                                segments.getOrNull(appIdx + 2)
                             } else {
-                                segments.getOrNull(2)
+                                null
                             }
                         artistId?.let {
                             if (it.startsWith("UC")) {
@@ -571,7 +581,7 @@ fun App(
                     Modifier
                         .fillMaxSize()
                         .then(
-                            if (isLiquidGlassEnabled == TRUE && !isTablet) {
+                            if ((isLiquidGlassEnabled == TRUE || getPlatform() == Platform.Desktop) && !isTablet) {
                                 Modifier.layerBackdrop(backdrop)
                             } else {
                                 Modifier
@@ -802,6 +812,45 @@ fun App(
                             Text(
                                 stringResource(Res.string.good_night),
                                 style = typo().bodySmall,
+                            )
+                        },
+                    )
+                }
+
+                if (youTubeSessionExpired) {
+                    AlertDialog(
+                        onDismissRequest = { viewModel.dismissYouTubeSessionExpired() },
+                        confirmButton = {
+                            TextButton(
+                                onClick = {
+                                    viewModel.dismissYouTubeSessionExpired()
+                                    navController.navigate(LoginDestination)
+                                },
+                            ) {
+                                Text(
+                                    stringResource(Res.string.youtube_session_expired_sign_in),
+                                    style = typo().bodySmall,
+                                )
+                            }
+                        },
+                        dismissButton = {
+                            TextButton(onClick = { viewModel.dismissYouTubeSessionExpired() }) {
+                                Text(
+                                    stringResource(Res.string.cancel),
+                                    style = typo().bodySmall,
+                                )
+                            }
+                        },
+                        title = {
+                            Text(
+                                stringResource(Res.string.youtube_session_expired_title),
+                                style = typo().bodySmall,
+                            )
+                        },
+                        text = {
+                            Text(
+                                stringResource(Res.string.youtube_session_expired_message),
+                                style = typo().labelSmall,
                             )
                         },
                     )
