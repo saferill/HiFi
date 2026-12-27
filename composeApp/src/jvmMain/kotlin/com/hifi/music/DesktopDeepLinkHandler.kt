@@ -122,14 +122,14 @@ object DesktopDeepLinkHandler {
             // HiFi://playlist?list=xxx → https://HiFi.org/app/playlist?list=xxx
             // HiFi://channel/UCxxx → https://HiFi.org/app/channel/UCxxx
             // HiFi://album?id=xxx → https://HiFi.org/app/album?id=xxx
-            parsed.scheme == "HiFi" && parsed.host != null -> {
+            parsed.scheme.equals("hifi", ignoreCase = true) && parsed.host != null -> {
                 val host = parsed.host!!
                 val query = parsed.query?.let { "?$it" } ?: ""
                 val pathSuffix = parsed.pathSegments.joinToString("/").let {
                     if (it.isNotEmpty()) "/$it" else ""
                 }
-                val convertedUrl = "https://HiFi.org/app/$host$pathSuffix$query"
-                Logger.d(TAG, "Converted HiFi:// to: $convertedUrl")
+                val convertedUrl = "https://saferill.github.io/HiFi-web/app/$host$pathSuffix$query"
+                Logger.d(TAG, "Converted hifi:// to: $convertedUrl")
                 Uri.parse(convertedUrl)
             }
 

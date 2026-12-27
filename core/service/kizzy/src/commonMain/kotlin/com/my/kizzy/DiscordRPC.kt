@@ -34,7 +34,7 @@ class DiscordRPC(
             smallText = song.artistName?.firstOrNull(),
             buttons =
                 listOf(
-                    "Listen on HiFi" to "https://HiFi.org/app/watch?v=${song.videoId}",
+                    "Listen on HiFi" to "https://saferill.github.io/HiFi-web/app/watch?v=${song.videoId}",
                     "Visit HiFi" to "https://github.com/saferill/HiFi",
                 ),
             type = Type.LISTENING,

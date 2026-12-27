@@ -1227,7 +1227,7 @@ internal class DataStoreManagerImpl(
 
     override val autoCheckForUpdates =
         settingsDataStore.data.map { preferences ->
-            preferences[AUTO_CHECK_FOR_UPDATES] ?: TRUE
+            preferences[AUTO_CHECK_FOR_UPDATES] ?: FALSE
         }
 
     override suspend fun setAutoCheckForUpdates(autoCheck: Boolean) {

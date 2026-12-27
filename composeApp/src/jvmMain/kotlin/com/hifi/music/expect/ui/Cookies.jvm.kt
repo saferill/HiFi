@@ -63,7 +63,7 @@ actual fun PlatformWebView(
             )
             Button(
                 onClick = {
-                    openUrl("https://www.HiFi.org/blogs/en/how-to-log-in-on-desktop-app")
+                    openUrl("https://saferill.github.io/HiFi-web/#desktop-login")
                 },
             ) {
                 Text(
@@ -99,7 +99,7 @@ actual fun DiscordWebView(
             )
             Button(
                 onClick = {
-                    openUrl("https://www.HiFi.org/blogs/en/how-to-log-in-to-Discord-on-desktop-app")
+                    openUrl("https://saferill.github.io/HiFi-web/#desktop-login")
                 },
             ) {
                 Text(
