@@ -262,6 +262,7 @@ internal class MediaServiceHandlerImpl(
     private var toggleLikeJob: Job? = null
 
     private var loadJob: Job? = null
+    private val heardTrack = HeardTrack(player)
     private val restoreQueueMutex = Mutex()
 
     // Set by restoreQueueAndPlay before it contends for restoreQueueMutex, so a startup
@@ -972,6 +973,7 @@ internal class MediaServiceHandlerImpl(
                 var sinceLastPositionSaveMs = 0L
                 while (true) {
                     delay(tickIntervalMs)
+                    heardTrack.onTick()
                     _simpleMediaState.value = SimpleMediaState.Progress(player.currentPosition)
                     sinceLastPositionSaveMs += tickIntervalMs
                     if (sinceLastPositionSaveMs >= positionPersistIntervalMs) {
@@ -1186,12 +1188,22 @@ internal class MediaServiceHandlerImpl(
     }
 
     override fun resetSongAndQueue() {
+        loadJob?.cancel()
         player.clearMediaItems()
         _queueData.value = QueueData()
     }
 
     override fun sleepStart(minutes: Int) {
         sleepTimerJob?.cancel()
+        if (minutes < 0) {
+            // Song-count sleep timer: negative value = songs remaining (e.g. -3 -> -2 -> -1 -> end-of-song fade)
+            if (minutes == -1) {
+                sleepStart(Int.MAX_VALUE)
+            } else {
+                _sleepTimerState.update { it.copy(isDone = false, timeRemaining = minutes) }
+            }
+            return
+        }
         sleepTimerJob =
             coroutineScope.launch(Dispatchers.Main) {
                 var stoppedPlayback = false
@@ -1678,8 +1690,10 @@ internal class MediaServiceHandlerImpl(
 
     override fun getRelated(videoId: String) {
         if (queueData.value.queueState == QueueData.StateSource.STATE_INITIALIZING) return
-        coroutineScope.launch {
-            songRepository.getRelatedData(videoId).collect { response ->
+        loadJob?.cancel()
+        loadJob =
+            coroutineScope.launch {
+                songRepository.getRelatedData(videoId).collect { response ->
                 when (response) {
                     is Resource.Success -> {
                         loadMoreCatalog(response.data?.first?.toCollection(arrayListOf()) ?: arrayListOf())
@@ -2775,7 +2789,8 @@ internal class MediaServiceHandlerImpl(
         Logger.w(TAG, "Checking current state before transition ${simpleMediaState.value}")
         val lastPlayed = nowPlayingState.value.songEntity
         val currentState = simpleMediaState.value
-        if (currentState is SimpleMediaState.Progress && lastPlayed != null && lastPlayed.durationSeconds > 0) {
+        val listenEnded = heardTrack.onTransition(nowPlayingState.value.mediaItem.mediaId, mediaItem?.mediaId)
+        if (listenEnded && currentState is SimpleMediaState.Progress && lastPlayed != null && lastPlayed.durationSeconds > 0) {
             mayBeTrackingListeningLocal(lastPlayed, currentState.progress)
         }
         Logger.w(TAG, "Smooth Switching Transition Current Position: ${player.currentPosition}")
@@ -2786,6 +2801,15 @@ internal class MediaServiceHandlerImpl(
             _nowPlaying.value = mediaItem
         }
         if (mediaItem?.mediaId != nowPlayingState.value.mediaItem.mediaId) {
+            val songsLeft = _sleepTimerState.value.timeRemaining
+            if (songsLeft < -1 && mediaItem != null) {
+                val nextLeft = songsLeft + 1
+                if (nextLeft == -1) {
+                    sleepStart(Int.MAX_VALUE)
+                } else {
+                    _sleepTimerState.update { it.copy(isDone = false, timeRemaining = nextLeft) }
+                }
+            }
             Logger.w(TAG, "onMediaItemTransition: ${mediaItem?.mediaId}")
             if (mediaItem != null) {
                 getDataOfNowPlayingState(mediaItem)
