@@ -354,7 +354,7 @@ class NowPlayingBottomSheetViewModel(
                     if (ev.cancel) {
                         mediaPlayerHandler.sleepStop()
                         makeToast(getString(Res.string.sleep_timer_off_done))
-                    } else if (ev.minutes > 0) {
+                    } else if (ev.minutes != 0) {
                         mediaPlayerHandler.sleepStart(ev.minutes)
                     }
                 }

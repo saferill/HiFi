@@ -1854,18 +1854,19 @@ fun NowPlayingBottomSheet(
                     Crossfade(targetState = setSleepTimerEnable) {
                         val sleepTimerState = uiState.sleepTimer
                         if (it) {
-                            // timeRemaining > 0 → countdown mode, -1 → end-of-song mode, 0 → off
+                            // timeRemaining > 0 → minutes countdown, -1 → end-of-song, < -1 → songs remaining, 0 → off
                             val isEndOfSong = sleepTimerState.timeRemaining == -1
-                            val isRunning = sleepTimerState.timeRemaining > 0 || isEndOfSong
+                            val isSongCount = sleepTimerState.timeRemaining < -1
+                            val isRunning = sleepTimerState.timeRemaining != 0
                             Crossfade(targetState = isRunning) { running ->
                                 if (running) {
                                     ActionButton(
                                         icon = SimpIcons.AccessAlarm,
                                         textString =
-                                            if (isEndOfSong) {
-                                                stringResource(Res.string.sleep_timer_end_of_song)
-                                            } else {
-                                                stringResource(Res.string.sleep_timer, sleepTimerState.timeRemaining.toString())
+                                            when {
+                                                isEndOfSong -> stringResource(Res.string.sleep_timer_end_of_song)
+                                                isSongCount -> "${-sleepTimerState.timeRemaining} songs"
+                                                else -> stringResource(Res.string.sleep_timer, sleepTimerState.timeRemaining.toString())
                                             },
                                         text = null,
                                         textColor = seed,
@@ -2270,7 +2271,7 @@ fun SleepTimerBottomSheet(
     val isSetEnabled =
         when {
             selectedPreset == END_OF_SONG_SENTINEL -> true
-            selectedPreset > 0 && !showCustomInput -> true
+            (selectedPreset > 0 || selectedPreset < -1) && !showCustomInput -> true
             showCustomInput && (customMinutes.toIntOrNull() ?: 0) > 0 -> true
             else -> false
         }
@@ -2364,6 +2365,43 @@ fun SleepTimerBottomSheet(
                     }
                     Spacer(modifier = Modifier.height(8.dp))
                 }
+
+                // ── Song-count presets row (3 / 5 / 10 songs) ────────────
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    listOf(-3 to "3 songs", -5 to "5 songs", -10 to "10 songs").forEach { (value, label) ->
+                        val isSongSelected = selectedPreset == value && !showCustomInput
+                        OutlinedButton(
+                            onClick = {
+                                selectedPreset = value
+                                showCustomInput = false
+                                customMinutes = ""
+                            },
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(12.dp),
+                            colors =
+                                ButtonDefaults.outlinedButtonColors(
+                                    containerColor = if (isSongSelected) seed.copy(alpha = 0.15f) else Color.Transparent,
+                                ),
+                            border =
+                                BorderStroke(
+                                    width = if (isSongSelected) 1.5.dp else 1.dp,
+                                    color = if (isSongSelected) seed else rememberSurfaceDarkColors().disabled,
+                                ),
+                            contentPadding = PaddingValues(vertical = 10.dp, horizontal = 4.dp),
+                        ) {
+                            Text(
+                                text = label,
+                                style = typo().bodySmall,
+                                color = if (isSongSelected) seed else rememberSurfaceDarkColors().subtitle,
+                                fontWeight = if (isSongSelected) FontWeight.SemiBold else FontWeight.Normal,
+                            )
+                        }
+                    }
+                }
+                Spacer(modifier = Modifier.height(8.dp))
 
                 // ── End of Song + Custom row ─────────────────────────────
                 Row(
@@ -2488,7 +2526,7 @@ fun SleepTimerBottomSheet(
                                     )
                                 }
                             }
-                            selectedPreset > 0 -> {
+                            selectedPreset > 0 || selectedPreset < -1 -> {
                                 onSetTimer(selectedPreset)
                                 coroutineScope.launch {
                                     modelBottomSheetState.hide()
