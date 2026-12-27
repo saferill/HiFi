@@ -534,14 +534,16 @@ internal class LyricsCanvasRepositoryImpl(
                     ).replace("  ", " ")
                     .replace(Regex("([()])"), "")
                     .replace(".", " ")
-            HiFiLyrics
-                .searchLrclibLyrics(qtrack, qartist, duration)
-                .onSuccess {
-                    it?.let { emit(Resource.Success<Lyrics>(it.toLyrics())) }
-                }.onFailure {
-                    it.printStackTrace()
-                    emit(Resource.Error<Lyrics>("Not found"))
-                }
+            // Try LRCLIB first, then lrc.red (TTML word/line synced), then NetEase as fallback.
+            val found =
+                HiFiLyrics.searchLrclibLyrics(qtrack, qartist, duration).getOrNull()
+                    ?: HiFiLyrics.searchLrcRedLyrics(qtrack, qartist, duration).getOrNull()
+                    ?: HiFiLyrics.searchNetEaseLyrics(qtrack, qartist, duration).getOrNull()
+            if (found != null) {
+                emit(Resource.Success<Lyrics>(found.toLyrics()))
+            } else {
+                emit(Resource.Error<Lyrics>("Not found"))
+            }
         }.flowOn(Dispatchers.IO)
 
     override fun getBetterLyrics(

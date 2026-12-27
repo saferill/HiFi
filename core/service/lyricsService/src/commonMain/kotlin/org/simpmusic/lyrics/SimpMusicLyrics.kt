@@ -14,6 +14,7 @@ import io.ktor.client.plugins.cookies.AcceptAllCookiesStorage
 import io.ktor.client.plugins.cookies.HttpCookies
 import io.ktor.client.plugins.defaultRequest
 import io.ktor.client.request.HttpRequestBuilder
+import io.ktor.client.request.forms.FormDataContent
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.headers
@@ -22,6 +23,7 @@ import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
 import io.ktor.http.HttpHeaders
+import io.ktor.http.parameters
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 import org.HiFi.lyrics.am.AMTokenManager
@@ -250,6 +252,40 @@ class HiFiLyrics {
             parameter("d", it)
         }
     }
+
+    suspend fun searchLrcRed(query: String) =
+        httpClient.get("https://lrc.red/api/v1") {
+            buildDefaultHeaders()
+            parameter("q", query)
+        }
+
+    suspend fun fetchLrcRedLyrics(url: String) =
+        httpClient.get(url) {
+            header(HttpHeaders.UserAgent, "HiFiLyrics/1.0")
+        }
+
+    suspend fun searchNetEaseSongs(query: String) =
+        httpClient.post("https://music.163.com/api/cloudsearch/pc") {
+            header(HttpHeaders.UserAgent, "HiFiLyrics/1.0")
+            header(HttpHeaders.Referrer, "https://music.163.com/")
+            setBody(
+                FormDataContent(
+                    parameters {
+                        append("s", query)
+                        append("type", "1")
+                        append("limit", "10")
+                    },
+                ),
+            )
+        }
+
+    suspend fun fetchNetEaseLyrics(songId: Long) =
+        httpClient.get("https://music.163.com/api/song/lyric") {
+            buildDefaultHeaders()
+            header(HttpHeaders.Referrer, "https://music.163.com/")
+            parameter("id", songId)
+            parameter("lv", -1)
+        }
 
     suspend fun searchAMArtist(
         name: String,

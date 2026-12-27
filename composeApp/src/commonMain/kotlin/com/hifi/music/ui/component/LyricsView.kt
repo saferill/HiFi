@@ -1,4 +1,4 @@
-﻿package com.hifi.music.ui.component
+package com.hifi.music.ui.component
 
 import androidx.compose.animation.Animatable
 import androidx.compose.animation.Crossfade
@@ -1215,7 +1215,7 @@ private fun AnimatedWord(
                 translationY = -eased * EMP_RISE_EM * amount * fontPx
             },
     ) {
-        if (!wordBidi.isLeftToRight) {
+        if (!wordBidi.isLeftToRight || word.needsComplexShaping()) {
             // Keep Arabic shaping and combining marks intact, including RTL words in an LTR line.
             ShapedLyricsWord(
                 word = word,
@@ -1324,6 +1324,19 @@ private fun AnimatedWord(
         }
     }
 }
+
+// Scripts whose letters join or carry combining marks (Devanagari, Thai, Khmer, Myanmar, etc.)
+// break when drawn one character at a time.
+private fun String.needsComplexShaping(): Boolean =
+    any { c ->
+        c.code in 0x0300..0x036F ||
+            c.code in 0x0900..0x0DFF ||
+            c.code in 0x0E00..0x0FFF ||
+            c.code in 0x1000..0x109F ||
+            c.code in 0x1780..0x17FF ||
+            c.code == 0x200C ||
+            c.code == 0x200D
+    }
 
 @Composable
 private fun ShapedLyricsWord(

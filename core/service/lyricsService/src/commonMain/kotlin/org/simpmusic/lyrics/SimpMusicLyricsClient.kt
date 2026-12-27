@@ -16,10 +16,15 @@ import org.HiFi.lyrics.models.request.LyricsBody
 import org.HiFi.lyrics.models.request.TranslatedLyricsBody
 import org.HiFi.lyrics.models.response.BaseResponse
 import org.HiFi.lyrics.models.response.BetterLyricsResponse
+import kotlinx.serialization.json.Json
+import org.HiFi.lyrics.models.response.LrcRedSearchResponse
 import org.HiFi.lyrics.models.response.LrclibObject
 import org.HiFi.lyrics.models.response.LyricsResponse
+import org.HiFi.lyrics.models.response.NetEaseLyricsResponse
+import org.HiFi.lyrics.models.response.NetEaseSearchResponse
 import org.HiFi.lyrics.models.response.TranslatedLyricsResponse
 import org.HiFi.lyrics.parser.parseSyncedLyrics
+import org.HiFi.lyrics.parser.parseTtmlLyrics
 import org.HiFi.lyrics.parser.parseUnsyncedLyrics
 import com.maxrave.domain.utils.trackMatchScore
 import kotlin.math.abs
@@ -37,6 +42,12 @@ class HiFiLyricsClient {
 
     private val hmacService = Hmac("HmacSHA256", "simpmusic-lyrics")
     private val lyricsService = HiFiLyrics()
+    private val lenientJson =
+        Json {
+            ignoreUnknownKeys = true
+            isLenient = true
+            coerceInputValues = true
+        }
     private var insertingLyrics: Pair<String?, Boolean> = (null to false)
     private val isInsertingLyrics: Boolean
         get() = insertingLyrics.second
@@ -170,6 +181,75 @@ class HiFiLyricsClient {
                     durationSeconds = durationSeconds,
                 ).body<BetterLyricsResponse>()
         rs.ttml
+    }
+
+    suspend fun searchLrcRedLyrics(
+        q_track: String,
+        q_artist: String,
+        duration: Int?,
+    ) = runCatching {
+        val res = lyricsService.searchLrcRed("$q_track $q_artist".trim())
+        if (res.status.value !in 200..299) return@runCatching null
+        val artists = listOfNotNull(q_artist.takeIf { it.isNotBlank() })
+        val ranked =
+            lenientJson
+                .decodeFromString<LrcRedSearchResponse>(res.bodyAsText())
+                .results
+                .filter {
+                    it.lyricsUrl?.startsWith("https://lrc.red/") == true &&
+                        (it.timingType == "word" || it.timingType == "line") &&
+                        (duration == null || it.duration == null || abs(it.duration - duration) <= 3.0) &&
+                        trackMatchScore(
+                            q_track,
+                            artists,
+                            it.trackName.orEmpty(),
+                            it.artistName.orEmpty().split('、', ',', '&', '/').map { a -> a.trim() },
+                        ) > 0f
+                }.sortedByDescending { it.timingType == "word" }
+        for (hit in ranked.take(3)) {
+            val ttmlRes = lyricsService.fetchLrcRedLyrics(hit.lyricsUrl.orEmpty())
+            if (ttmlRes.status.value !in 200..299) continue
+            val parsed = parseTtmlLyrics(ttmlRes.bodyAsText())
+            if (!parsed.lyrics?.lines.isNullOrEmpty()) return@runCatching parsed
+        }
+        null
+    }
+
+    suspend fun searchNetEaseLyrics(
+        q_track: String,
+        q_artist: String,
+        duration: Int?,
+    ) = runCatching {
+        val res = lyricsService.searchNetEaseSongs("$q_track $q_artist".trim())
+        if (res.status.value !in 200..299) return@runCatching null
+        val artists = listOfNotNull(q_artist.takeIf { it.isNotBlank() })
+        val songs =
+            lenientJson
+                .decodeFromString<NetEaseSearchResponse>(res.bodyAsText())
+                .result
+                ?.songs
+                .orEmpty()
+                .filter { song ->
+                    val durSec = song.durationMs / 1_000.0
+                    (duration == null || abs(durSec - duration) <= 3.0) &&
+                        trackMatchScore(q_track, artists, song.name, song.artists.mapNotNull { it.name }) > 0f
+                }
+        for (song in songs.take(3)) {
+            val lyricRes = lyricsService.fetchNetEaseLyrics(song.id)
+            if (lyricRes.status.value !in 200..299) continue
+            val lrcText =
+                lenientJson
+                    .decodeFromString<NetEaseLyricsResponse>(lyricRes.bodyAsText())
+                    .lrc
+                    ?.lyric
+                    ?.takeIf { it.isNotBlank() }
+                    ?: continue
+            val synced = parseSyncedLyrics(lrcText).takeIf { !it.lyrics?.lines.isNullOrEmpty() }
+            if (synced != null) return@runCatching synced
+            val plain = parseUnsyncedLyrics(lrcText).takeIf { !it.lyrics?.lines.isNullOrEmpty() }
+            if (plain != null) return@runCatching plain
+        }
+        null
     }
 
     suspend fun searchAMArtist(
