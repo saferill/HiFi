@@ -31,7 +31,7 @@ Official builds are available on the [Releases](https://github.com/saferill/HiFi
 | OS | Package | Arch | Details |
 | :--- | :--- | :--- | :--- |
 | **Android (FOSS)** | [`HiFi-foss-androidApp-universal-release.apk`](https://github.com/saferill/HiFi/releases/latest/download/HiFi-foss-androidApp-universal-release.apk) | Universal | Compatible with all Android devices (ARM64, ARMv7, x86_64) |
-| **Windows (FOSS)** | [`HiFi-2.3.3-Windows-x64-Portable.zip`](https://github.com/saferill/HiFi/releases/latest/download/HiFi-2.3.3-Windows-x64-Portable.zip) | x64 | Portable archive — extract and run, no installer required |
+| **Windows (FOSS)** | [`HiFi-2.4.0-Windows-x64-Portable.zip`](https://github.com/saferill/HiFi/releases/latest/download/HiFi-2.4.0-Windows-x64-Portable.zip) | x64 | Portable archive — extract and run, no installer required |
 
 ## Screenshots
 

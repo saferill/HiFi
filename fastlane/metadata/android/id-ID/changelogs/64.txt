@@ -1,0 +1,7 @@
+HiFi v2.4.0:
+- Tambah sumber lirik sinkron lrc.red (TTML) & NetEase
+- Tambah Sleep Timer per jumlah lagu (3, 5, 10 lagu)
+- Tambah notifikasi jika sesi login YouTube kedaluwarsa
+- Hapus worker RSS mati HiFi.org & ganti sisa tautan HiFi.org ke HiFi-web
+- Matikan cek update otomatis GitHub secara default untuk F-Droid
+- Perbaiki hitungan Analytics, antrean, lirik aksara Indic & jendela sempit Desktop

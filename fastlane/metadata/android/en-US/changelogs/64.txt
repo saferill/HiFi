@@ -1,0 +1,7 @@
+HiFi v2.4.0:
+- Added lrc.red (TTML) & NetEase synced lyrics fallbacks
+- Added Sleep Timer by song count (3, 5, 10 songs)
+- Added YouTube expired sign-in prompt
+- Removed dead HiFi.org RSS worker & replaced leftover HiFi.org links with HiFi-web
+- Disabled automatic GitHub update checks by default for F-Droid
+- Fixed Analytics counting unheard tracks, queue load races, Indic lyrics & Desktop narrow window
