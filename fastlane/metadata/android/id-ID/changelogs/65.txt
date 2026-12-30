@@ -1,0 +1,3 @@
+HiFi v2.4.1:
+- Tambah jniLibs.keepDebugSymbols (doNotStrip) agar reproducible build tidak lagi memerlukan NDK
+- Ganti sisa tautan HiFi.org di seluruh bahasa terjemahan ke saferill.github.io/HiFi-web
