@@ -704,13 +704,13 @@
     <string name="not_available_while_casting">Inte tillgängligt medan du castar</string>
     <string name="import_data">Importera spellistor</string>
     <string name="import_playlists_from_other_apps">Importera spellistor från en annan app</string>
-    <string name="import_data_intro">Med importfunktionen kan du importera spellistor som har konverterats från Spotify eller en annan YouTube Music-klient.\nKonverteringsverktyg: https://www.HiFi.org/tools\nI HiFi kan endast spellistefiler i HiFis eget format importeras</string>
+    <string name="import_data_intro">Med importfunktionen kan du importera spellistor som har konverterats från Spotify eller en annan YouTube Music-klient.\nKonverteringsverktyg: https://saferill.github.io/HiFi-web/#import-guide\nI HiFi kan endast spellistefiler i HiFis eget format importeras</string>
     <string name="import_reading_file">Läser filen…</string>
     <string name="import_progress_songs">Låtar: %1$d av %2$d</string>
     <string name="import_result">Skapade spellistor: %1$d. Importerade låtar: %2$d.</string>
     <string name="import_result_skipped">Poster som hoppades över eftersom motsvarande låt saknades i filen: %1$d.</string>
     <string name="import_failed">Importen misslyckades</string>
-    <string name="import_invalid_file">Filen är inte en giltig HiFi-importfil. Konvertera först ditt bibliotek på HiFi.org.</string>
+    <string name="import_invalid_file">Filen är inte en giltig HiFi-importfil. Konvertera först ditt bibliotek på saferill.github.io/HiFi-web.</string>
     <string name="analytics">Statistik</string>
     <string name="select_all">Markera alla</string>
     <string name="n_selected">Markerade: %1$d</string>
@@ -881,5 +881,5 @@
     <string name="login_sync_code_expired">Koden på datorn har gått ut. Visa en ny kod och skanna igen.</string>
     <string name="login_sync_failed">Något gick fel. Försök igen.</string>
     <string name="modified_build_title">Inofficiell app</string>
-    <string name="modified_build_message">Du använder en inofficiell kopia av HiFi som har ändrats eller paketerats om av någon annan. Den kan inte användas. Hämta den officiella versionen från HiFi.org.</string>
+    <string name="modified_build_message">Du använder en inofficiell kopia av HiFi som har ändrats eller paketerats om av någon annan. Den kan inte användas. Hämta den officiella versionen från saferill.github.io/HiFi-web.</string>
 </resources>
