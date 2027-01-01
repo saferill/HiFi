@@ -13,6 +13,7 @@
 </p>
 
 <p align="center">
+  <a href="https://f-droid.org/packages/com.hifi.music/"><img src="https://img.shields.io/f-droid/v/com.hifi.music?label=F-Droid&style=flat-square&color=1976D2" alt="F-Droid"/></a>
   <a href="https://github.com/saferill/HiFi/releases/latest"><img src="https://img.shields.io/github/v/release/saferill/HiFi?label=Release&style=flat-square&color=00D1FF" alt="Latest Release"/></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-blue.svg?style=flat-square" alt="License"/></a>
   <a href="https://kotlinlang.org"><img src="https://img.shields.io/badge/Kotlin-2.4-7F52FF.svg?style=flat-square&logo=kotlin&logoColor=white" alt="Kotlin"/></a>
@@ -26,10 +27,17 @@ HiFi is a lightweight music player and streaming client for Android and Windows.
 
 ## Downloads
 
-Official builds are available on the [Releases](https://github.com/saferill/HiFi/releases/latest) page.
+Official builds are available on **[F-Droid](https://f-droid.org/packages/com.hifi.music/)** (reproducible build) and GitHub [Releases](https://github.com/saferill/HiFi/releases/latest).
+
+<p>
+  <a href="https://f-droid.org/packages/com.hifi.music/">
+    <img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" alt="Get it on F-Droid" height="72"/>
+  </a>
+</p>
 
 | OS | Package | Arch | Details |
 | :--- | :--- | :--- | :--- |
+| **Android (F-Droid)** | [`com.hifi.music`](https://f-droid.org/packages/com.hifi.music/) | Universal | Verified reproducible build on the official F-Droid catalog |
 | **Android (FOSS)** | [`HiFi-foss-androidApp-universal-release.apk`](https://github.com/saferill/HiFi/releases/latest/download/HiFi-foss-androidApp-universal-release.apk) | Universal | Compatible with all Android devices (ARM64, ARMv7, x86_64) |
 | **Windows (FOSS)** | [`HiFi-2.4.1-Windows-x64-Portable.zip`](https://github.com/saferill/HiFi/releases/latest/download/HiFi-2.4.1-Windows-x64-Portable.zip) | x64 | Portable archive — extract and run, no installer required |
 
