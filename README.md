@@ -15,6 +15,7 @@
 <p align="center">
   <a href="https://f-droid.org/packages/com.hifi.music/"><img src="https://img.shields.io/f-droid/v/com.hifi.music?label=F-Droid&style=flat-square&color=1976D2" alt="F-Droid"/></a>
   <a href="https://github.com/saferill/HiFi/releases/latest"><img src="https://img.shields.io/github/v/release/saferill/HiFi?label=Release&style=flat-square&color=00D1FF" alt="Latest Release"/></a>
+  <a href="https://saferill.github.io/HiFi-web/"><img src="https://img.shields.io/badge/Website-HiFi%20Web-0D9488?style=flat-square" alt="Official Website"/></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-blue.svg?style=flat-square" alt="License"/></a>
   <a href="https://kotlinlang.org"><img src="https://img.shields.io/badge/Kotlin-2.4-7F52FF.svg?style=flat-square&logo=kotlin&logoColor=white" alt="Kotlin"/></a>
   <a href="https://www.jetbrains.com/lp/compose-multiplatform/"><img src="https://img.shields.io/badge/Compose-Multiplatform-4285F4.svg?style=flat-square" alt="Compose Multiplatform"/></a>
@@ -35,6 +36,9 @@ Official builds are available on **[F-Droid](https://f-droid.org/packages/com.hi
   </a>
   <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/saferill/HiFi">
     <img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="72"/>
+  </a>
+  <a href="https://github.com/saferill/HiFi/releases/latest">
+    <img src="https://raw.githubusercontent.com/Kunzisoft/Github-badge/main/get-it-on-github.png" alt="Get it on GitHub" height="72"/>
   </a>
 </p>
 
