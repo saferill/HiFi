@@ -43,6 +43,7 @@ import com.hifi.music.ui.mini_player.MiniPlayerManager
 import com.hifi.music.ui.mini_player.MiniPlayerWindow
 import com.hifi.music.ui.theme.isDarkTheme
 import com.hifi.music.utils.ComposeResUtils
+import com.hifi.music.utils.MixCoverInterceptor
 import com.hifi.music.utils.NetworkFirstInterceptor
 import com.hifi.music.utils.VersionManager
 import com.hifi.music.viewModel.SharedViewModel
@@ -481,6 +482,7 @@ fun runDesktopApp(args: Array<String> = emptyArray()) {
                         ImageLoader
                             .Builder(context)
                             .components {
+                                add(MixCoverInterceptor())
                                 add(NetworkFirstInterceptor { imageLoader })
                                 add(
                                     OkHttpNetworkFetcherFactory(

@@ -23,6 +23,7 @@ import com.maxrave.domain.manager.DataStoreManager
 import com.maxrave.logger.Logger
 import com.hifi.music.di.viewModelModule
 import com.hifi.music.service.backup.AutoBackupScheduler
+import com.hifi.music.utils.MixCoverInterceptor
 import com.hifi.music.utils.NetworkFirstInterceptor
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -126,6 +127,7 @@ class HiFiApplication :
             ImageLoader
                 .Builder(context)
                 .components {
+                    add(MixCoverInterceptor())
                     add(NetworkFirstInterceptor { imageLoader })
                     add(
                         OkHttpNetworkFetcherFactory(

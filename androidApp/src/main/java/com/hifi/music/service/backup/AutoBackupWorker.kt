@@ -15,6 +15,8 @@ import com.maxrave.domain.repository.CommonRepository
 import com.maxrave.logger.Logger
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
@@ -25,6 +27,8 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.zip.ZipEntry
+import java.util.zip.ZipFile
+import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 
 class AutoBackupWorker(
@@ -36,7 +40,10 @@ class AutoBackupWorker(
     private val commonRepository: CommonRepository by inject()
     private val dataStoreManager: DataStoreManager by inject()
 
-    override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
+    // Every run writes the same temp file, so two at once would mix their bytes into one broken archive.
+    override suspend fun doWork(): Result = running.withLock { backUp() }
+
+    private suspend fun backUp(): Result = withContext(Dispatchers.IO) {
         try {
             Logger.i(TAG, "Starting auto backup...")
 
@@ -51,14 +58,16 @@ class AutoBackupWorker(
             val backupDownloaded = dataStoreManager.backupDownloaded.first() == DataStoreManager.TRUE
             val maxFiles = dataStoreManager.autoBackupMaxFiles.first()
 
-            // Create temp backup file
-            val tempBackupFile = createBackupFile(backupDownloaded)
-
-            // Save to Downloads/HiFi folder
-            val success = saveToDownloads(tempBackupFile)
-
-            // Delete temp file
-            tempBackupFile.delete()
+            val tempBackupFile = File(context.cacheDir, "temp_backup.zip")
+            val success =
+                try {
+                    createBackupFile(tempBackupFile, backupDownloaded)
+                    verify(tempBackupFile)
+                    // Save to Downloads/HiFi folder
+                    saveToDownloads(tempBackupFile)
+                } finally {
+                    tempBackupFile.delete()
+                }
 
             if (success) {
                 // Cleanup old backups
@@ -80,9 +89,10 @@ class AutoBackupWorker(
         }
     }
 
-    private suspend fun createBackupFile(backupDownloaded: Boolean): File {
-        val tempFile = File(context.cacheDir, "temp_backup.zip")
-
+    private suspend fun createBackupFile(
+        tempFile: File,
+        backupDownloaded: Boolean,
+    ) {
         FileOutputStream(tempFile).buffered().use { bufferedOutput ->
             ZipOutputStream(bufferedOutput).use { zipOutputStream ->
                 // Backup DataStore preferences
@@ -124,8 +134,16 @@ class AutoBackupWorker(
                 }
             }
         }
+    }
 
-        return tempFile
+    /**
+     * Reads every entry through, which throws when one does not match its CRC, and checks that
+     * the stream reaches every entry listed in the central directory.
+     */
+    private fun verify(file: File) {
+        val read = ZipInputStream(file.inputStream().buffered()).use { zip -> generateSequence { zip.nextEntry }.count() }
+        val listed = ZipFile(file).use { it.size() }
+        check(read == listed) { "Backup is damaged: $read of $listed entries" }
     }
 
     private fun backupFolder(
@@ -162,6 +180,8 @@ class AutoBackupWorker(
                 put(MediaStore.Downloads.DISPLAY_NAME, fileName)
                 put(MediaStore.Downloads.MIME_TYPE, "application/zip")
                 put(MediaStore.Downloads.RELATIVE_PATH, "Download/HiFi")
+                // Hidden until complete so an interrupted run leaves no empty/corrupt backup behind.
+                put(MediaStore.Downloads.IS_PENDING, 1)
             }
 
             val uri = context.contentResolver.insert(
@@ -170,10 +190,17 @@ class AutoBackupWorker(
             )
 
             uri?.let { outputUri ->
-                context.contentResolver.openOutputStream(outputUri)?.use { output ->
-                    backupFile.inputStream().use { input ->
-                        input.copyTo(output)
+                try {
+                    (context.contentResolver.openOutputStream(outputUri) ?: error("Cannot write $fileName")).use { output ->
+                        backupFile.inputStream().use { input ->
+                            input.copyTo(output)
+                        }
                     }
+                    val done = ContentValues().apply { put(MediaStore.Downloads.IS_PENDING, 0) }
+                    check(context.contentResolver.update(outputUri, done, null, null) == 1) { "Cannot publish $fileName" }
+                } catch (e: Exception) {
+                    context.contentResolver.delete(outputUri, null, null)
+                    throw e
                 }
                 Logger.i(TAG, "Backup saved to Downloads/HiFi/$fileName")
                 true
@@ -194,7 +221,7 @@ class AutoBackupWorker(
             )
 
             val selection = "${MediaStore.Downloads.RELATIVE_PATH} = ? AND ${MediaStore.Downloads.DISPLAY_NAME} LIKE ?"
-            val selectionArgs = arrayOf("Download/HiFi/", "HiFi_backup_%.zip")
+            val selectionArgs = arrayOf("Download/HiFi/", "hifi_backup_%.zip")
 
             val sortOrder = "${MediaStore.Downloads.DATE_ADDED} DESC"
 
@@ -213,7 +240,7 @@ class AutoBackupWorker(
                 while (cursor.moveToNext()) {
                     val id = cursor.getLong(idColumn)
                     val name = cursor.getString(nameColumn)
-                    if (name.startsWith("HiFi_backup_") && name.endsWith(".zip")) {
+                    if (name.startsWith("hifi_backup_", ignoreCase = true) && name.endsWith(".zip", ignoreCase = true)) {
                         backupFiles.add(id to name)
                     }
                 }
@@ -238,5 +265,6 @@ class AutoBackupWorker(
 
     companion object {
         private const val TAG = "AutoBackupWorker"
+        private val running = Mutex()
     }
 }
