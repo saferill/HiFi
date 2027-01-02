@@ -27,11 +27,14 @@ HiFi is a lightweight music player and streaming client for Android and Windows.
 
 ## Downloads
 
-Official builds are available on **[F-Droid](https://f-droid.org/packages/com.hifi.music/)** (reproducible build) and GitHub [Releases](https://github.com/saferill/HiFi/releases/latest).
+Official builds are available on **[F-Droid](https://f-droid.org/packages/com.hifi.music/)** (reproducible build), **[Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/saferill/HiFi)**, and GitHub [Releases](https://github.com/saferill/HiFi/releases/latest).
 
 <p>
   <a href="https://f-droid.org/packages/com.hifi.music/">
     <img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" alt="Get it on F-Droid" height="72"/>
+  </a>
+  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/saferill/HiFi">
+    <img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="72"/>
   </a>
 </p>
 
@@ -151,6 +154,15 @@ HiFi delivers updates directly via GitHub Releases. Navigate to **Settings > Che
 
 **Syafril** — [syafril.pages.dev](https://syafril.pages.dev)  
 Repository: [github.com/saferill/HiFi](https://github.com/saferill/HiFi)
+
+## Support
+
+If you find HiFi useful and want to support ongoing development (keeping it free, ad-free, and open-source):
+
+<p>
+  <a href="https://sociabuzz.com/saferill/tribe"><img src="https://img.shields.io/badge/Support%20on-SociaBuzz%20(Global%20%26%20ID)-76B900?style=for-the-badge" alt="Support on SociaBuzz"/></a>
+  <a href="https://saweria.co/saferill"><img src="https://img.shields.io/badge/Support%20on-Saweria%20(Indonesia%20%2F%20QRIS)-F59E0B?style=for-the-badge" alt="Support on Saweria"/></a>
+</p>
 
 ## Acknowledgements
 
