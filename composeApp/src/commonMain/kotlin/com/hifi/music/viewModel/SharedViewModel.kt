@@ -1216,7 +1216,11 @@ class SharedViewModel(
     private var _updateResponse = MutableStateFlow<UpdateData?>(null)
     val updateResponse: StateFlow<UpdateData?> = _updateResponse
 
-    fun checkForUpdate() {
+    fun checkForUpdate(isManual: Boolean = false) {
+        if (!isManual && !shouldCheckForUpdate()) {
+            _isCheckingUpdate.value = false
+            return
+        }
         // Raised before the coroutine starts, so Home's launch banner, which reads it right after
         // startup, can never miss a check that is already under way but not yet marked.
         _isCheckingUpdate.value = true
@@ -1229,8 +1233,10 @@ class SharedViewModel(
                 val data = response.data
                 when (response) {
                     is Resource.Success if (data != null) -> {
-                        _updateResponse.value = data
-                        showedUpdateDialog = true
+                        if (isManual || shouldCheckForUpdate()) {
+                            _updateResponse.value = data
+                            showedUpdateDialog = true
+                        }
                     }
 
                     else -> {
