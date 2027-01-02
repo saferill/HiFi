@@ -1011,4 +1011,7 @@
     <string name="log_stack_trace_lines">Stack trace · %1$s lines</string>
     <string name="log_hide_stack_trace">Hide stack trace</string>
     <string name="log_export_failed">Could not export the log</string>
+    <string name="support_developer">Support developer</string>
+    <string name="support_developer_subtitle">SociaBuzz • Saweria</string>
+    <string name="support_developer_message">Support HiFi development to keep the app free, ad-free, and actively maintained.</string>
 </resources>

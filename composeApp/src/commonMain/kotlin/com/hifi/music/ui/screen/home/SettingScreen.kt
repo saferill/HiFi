@@ -423,6 +423,9 @@ import com.hifi.music.generated.resources.theme_color_wallpaper
 import com.hifi.music.generated.resources.theme_mode_amoled
 import com.hifi.music.generated.resources.theme_mode_dark
 import com.hifi.music.generated.resources.theme_mode_light
+import com.hifi.music.generated.resources.support_developer
+import com.hifi.music.generated.resources.support_developer_message
+import com.hifi.music.generated.resources.support_developer_subtitle
 import com.hifi.music.generated.resources.theme_mode_system
 import com.hifi.music.generated.resources.third_party_libraries
 import com.hifi.music.generated.resources.thumbnail_cache
@@ -627,6 +630,9 @@ fun SettingScreen(
         mutableStateOf(false)
     }
     var showThirdPartyLibraries by rememberSaveable {
+        mutableStateOf(false)
+    }
+    var showDonateDialog by rememberSaveable {
         mutableStateOf(false)
     }
 
@@ -2675,7 +2681,7 @@ fun SettingScreen(
                     title = stringResource(Res.string.check_for_update),
                     subtitle = checkForUpdateSubtitle,
                     onClick = {
-                        sharedViewModel.checkForUpdate()
+                        sharedViewModel.checkForUpdate(isManual = true)
                     },
                 )
                 SettingItem(
@@ -2683,6 +2689,13 @@ fun SettingScreen(
                     subtitle = stringResource(Res.string.maxrave_dev),
                     onClick = {
                         uriHandler.openUri("https://syafril.pages.dev")
+                    },
+                )
+                SettingItem(
+                    title = stringResource(Res.string.support_developer),
+                    subtitle = stringResource(Res.string.support_developer_subtitle),
+                    onClick = {
+                        showDonateDialog = true
                     },
                 )
                 SettingItem(
@@ -3188,6 +3201,49 @@ fun SettingScreen(
         )
     }
 
+    if (showDonateDialog) {
+        AlertDialog(
+            onDismissRequest = { showDonateDialog = false },
+            title = {
+                Text(
+                    text = stringResource(Res.string.support_developer),
+                    style = typo().titleSmall,
+                )
+            },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(
+                        text = stringResource(Res.string.support_developer_message),
+                        style = typo().bodyMedium,
+                    )
+                    TextButton(
+                        onClick = {
+                            showDonateDialog = false
+                            uriHandler.openUri("https://sociabuzz.com/saferill/tribe")
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text("SociaBuzz (Global & Indonesia)")
+                    }
+                    TextButton(
+                        onClick = {
+                            showDonateDialog = false
+                            uriHandler.openUri("https://saweria.co/saferill")
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text("Saweria (Indonesia / QRIS)")
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showDonateDialog = false }) {
+                    Text(text = stringResource(Res.string.cancel))
+                }
+            },
+        )
+    }
+
     if (showThirdPartyLibraries) {
         val libraries by produceLibraries {
             try {
@@ -3230,7 +3286,7 @@ fun SettingScreen(
             val onSurfaceColor = MaterialTheme.colorScheme.onSurface
             val currentLibraries = libraries
 
-            if (currentLibraries == null) {
+            if (currentLibraries == null || currentLibraries.libraries.isEmpty()) {
                 Column(
                     modifier = Modifier.fillMaxSize().padding(innerPadding),
                 ) {
@@ -3263,12 +3319,20 @@ fun SettingScreen(
                         },
                     )
                     Box(
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier.fillMaxSize().padding(24.dp),
                         contentAlignment = Alignment.Center,
                     ) {
-                        CircularProgressIndicator(
-                            color = MaterialTheme.colorScheme.primary,
-                        )
+                        if (currentLibraries == null) {
+                            CircularProgressIndicator(
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                        } else {
+                            Text(
+                                text = stringResource(Res.string.description_and_licenses),
+                                style = typo().bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
                 }
             } else {

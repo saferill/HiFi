@@ -343,4 +343,7 @@
     <string name="if_you_love_my_work_consider">"Lihat karya dan proyek lainnya di "</string>
     <string name="footguns_promo_title">Kenali Al-Huda karya Syafril</string>
     <string name="footguns_promo_message">Coba juga Al-Huda, aplikasi pendamping ibadah Muslim open-source bebas iklan karya Syafril dengan Al-Quran lengkap, jadwal sholat akurat, kompas kiblat, dan dzikir harian. Jangan lupa beri bintang di GitHub ya!</string>
+    <string name="support_developer">Dukung pengembang</string>
+    <string name="support_developer_subtitle">SociaBuzz • Saweria</string>
+    <string name="support_developer_message">Dukung pengembangan HiFi agar tetap gratis, bebas iklan, dan terus diperbarui.</string>
 </resources>
