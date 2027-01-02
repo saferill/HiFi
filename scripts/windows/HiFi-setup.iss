@@ -1,8 +1,8 @@
 ; Script generated for HiFi Music App
 #define MyAppName "HiFi"
-#define MyAppVersion "2.3.2"
+#define MyAppVersion "2.4.1"
 #define MyAppPublisher "Syafril"
-#define MyAppURL "https://syafril.pages.dev"
+#define MyAppURL "https://saferill.github.io/HiFi-web/"
 #define MyAppExeName "HiFi.exe"
 #define MySourceDir "..\..\desktopApp\build\compose\binaries\main\app\HiFi"
 #define MyIconFile "..\..\composeApp\icon\circle_app_icon.ico"
@@ -20,7 +20,7 @@ DefaultDirName={autopf}\{#MyAppName}
 DefaultGroupName={#MyAppName}
 AllowNoIcons=yes
 OutputDir=..\..\release_builds\windows
-OutputBaseFilename=HiFi-2.3.2-Setup
+OutputBaseFilename=HiFi-2.4.1-Windows-x64-Setup
 SetupIconFile={#MyIconFile}
 Compression=lzma2/max
 SolidCompression=yes

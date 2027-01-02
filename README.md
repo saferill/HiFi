@@ -39,7 +39,7 @@ Official builds are available on **[F-Droid](https://f-droid.org/packages/com.hi
 | :--- | :--- | :--- | :--- |
 | **Android (F-Droid)** | [`com.hifi.music`](https://f-droid.org/packages/com.hifi.music/) | Universal | Verified reproducible build on the official F-Droid catalog |
 | **Android (FOSS)** | [`HiFi-foss-androidApp-universal-release.apk`](https://github.com/saferill/HiFi/releases/latest/download/HiFi-foss-androidApp-universal-release.apk) | Universal | Compatible with all Android devices (ARM64, ARMv7, x86_64) |
-| **Windows (FOSS)** | [`HiFi-2.4.1-Windows-x64-Portable.zip`](https://github.com/saferill/HiFi/releases/latest/download/HiFi-2.4.1-Windows-x64-Portable.zip) | x64 | Portable archive — extract and run, no installer required |
+| **Windows (Installer)** | [`HiFi-2.4.1-Windows-x64-Setup.exe`](https://github.com/saferill/HiFi/releases/latest/download/HiFi-2.4.1-Windows-x64-Setup.exe) | x64 | Windows installer — includes Start Menu & Desktop shortcut options |
 
 ## Screenshots
 
