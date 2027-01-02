@@ -1014,4 +1014,14 @@
     <string name="support_developer">Support developer</string>
     <string name="support_developer_subtitle">SociaBuzz • Saweria</string>
     <string name="support_developer_message">Support HiFi development to keep the app free, ad-free, and actively maintained.</string>
+    <string name="text_size">Text size</string>
+    <string name="text_size_small">Small</string>
+    <string name="text_size_default">Default</string>
+    <string name="text_size_large">Large</string>
+    <string name="auto_pause_on_mute">Auto-pause when muted</string>
+    <string name="auto_pause_on_mute_description">Automatically pause playback when media volume is turned down to zero</string>
+    <string name="resume_long_tracks">Resume long tracks &amp; podcasts</string>
+    <string name="resume_long_tracks_description">Remember playback position for podcasts and tracks 10 minutes or longer</string>
+    <string name="open_youtube_links">Open YouTube Music links in HiFi</string>
+    <string name="open_youtube_links_description">Configure Android \"Open by default\" to open supported music links directly in HiFi</string>
 </resources>

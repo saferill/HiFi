@@ -590,4 +590,14 @@
     <string name="support_developer">Dukung pengembang</string>
     <string name="support_developer_subtitle">SociaBuzz • Saweria</string>
     <string name="support_developer_message">Dukung pengembangan HiFi agar tetap gratis, bebas iklan, dan terus diperbarui.</string>
+    <string name="text_size">Ukuran teks</string>
+    <string name="text_size_small">Kecil</string>
+    <string name="text_size_default">Standar</string>
+    <string name="text_size_large">Besar</string>
+    <string name="auto_pause_on_mute">Jeda otomatis saat hening</string>
+    <string name="auto_pause_on_mute_description">Jeda pemutaran otomatis saat volume media diturunkan hingga nol</string>
+    <string name="resume_long_tracks">Lanjutkan podcast &amp; trek panjang</string>
+    <string name="resume_long_tracks_description">Ingat posisi terakhir untuk podcast dan trek berdurasi 10 menit atau lebih</string>
+    <string name="open_youtube_links">Buka tautan YouTube Music di HiFi</string>
+    <string name="open_youtube_links_description">Atur \"Buka secara default\" Android agar tautan musik langsung terbuka di HiFi</string>
 </resources>

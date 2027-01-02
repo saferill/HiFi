@@ -1,4 +1,4 @@
-﻿package com.hifi.music.expect
+package com.hifi.music.expect
 
 import com.maxrave.logger.Logger
 import multiplatform.network.cmptoast.showToast
@@ -29,6 +29,8 @@ actual fun openUrl(url: String) {
     Logger.e(TAG, "Could not open $url by any means")
     showToast("Could not open the link")
 }
+
+actual fun openAppLinksSettings(): Boolean = false
 
 private fun openWithDesktopApi(url: String): Boolean =
     runCatching {

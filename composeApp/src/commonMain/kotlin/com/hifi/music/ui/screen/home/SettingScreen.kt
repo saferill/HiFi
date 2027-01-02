@@ -111,6 +111,7 @@ import com.maxrave.domain.repository.ImportProgress
 import com.maxrave.domain.utils.LocalResource
 import com.maxrave.logger.Logger
 import com.hifi.music.Platform
+import com.hifi.music.expect.openAppLinksSettings
 import com.hifi.music.expect.ui.LoginSyncDialog
 import com.hifi.music.expect.ui.filePickerResult
 import com.hifi.music.expect.ui.fileSaverResult
@@ -423,9 +424,19 @@ import com.hifi.music.generated.resources.theme_color_wallpaper
 import com.hifi.music.generated.resources.theme_mode_amoled
 import com.hifi.music.generated.resources.theme_mode_dark
 import com.hifi.music.generated.resources.theme_mode_light
+import com.hifi.music.generated.resources.auto_pause_on_mute
+import com.hifi.music.generated.resources.auto_pause_on_mute_description
+import com.hifi.music.generated.resources.open_youtube_links
+import com.hifi.music.generated.resources.open_youtube_links_description
+import com.hifi.music.generated.resources.resume_long_tracks
+import com.hifi.music.generated.resources.resume_long_tracks_description
 import com.hifi.music.generated.resources.support_developer
 import com.hifi.music.generated.resources.support_developer_message
 import com.hifi.music.generated.resources.support_developer_subtitle
+import com.hifi.music.generated.resources.text_size
+import com.hifi.music.generated.resources.text_size_default
+import com.hifi.music.generated.resources.text_size_large
+import com.hifi.music.generated.resources.text_size_small
 import com.hifi.music.generated.resources.theme_mode_system
 import com.hifi.music.generated.resources.third_party_libraries
 import com.hifi.music.generated.resources.thumbnail_cache
@@ -748,6 +759,36 @@ fun SettingScreen(
                                             val selected = state.selectOne?.getSelected()
                                             themeModeLabels.firstOrNull { it.second == selected }?.first?.let {
                                                 sharedViewModel.setThemeMode(it)
+                                            }
+                                        },
+                                    dismiss = runBlocking { getString(Res.string.cancel) },
+                                ),
+                            )
+                        },
+                    )
+                    val textScale by sharedViewModel.getTextScale().collectAsStateWithLifecycle(SharedViewModel.TEXT_SCALE_DEFAULT)
+                    val textSizeLabels =
+                        listOf(
+                            SharedViewModel.TEXT_SCALE_SMALL to stringResource(Res.string.text_size_small),
+                            SharedViewModel.TEXT_SCALE_DEFAULT to stringResource(Res.string.text_size_default),
+                            SharedViewModel.TEXT_SCALE_LARGE to stringResource(Res.string.text_size_large),
+                        )
+                    SettingItem(
+                        title = stringResource(Res.string.text_size),
+                        subtitle = textSizeLabels.firstOrNull { it.first == textScale }?.second ?: "",
+                        onClick = {
+                            viewModel.setAlertData(
+                                SettingAlertState(
+                                    title = runBlocking { getString(Res.string.text_size) },
+                                    selectOne =
+                                        SettingAlertState.SelectData(
+                                            listSelect = textSizeLabels.map { (it.first == textScale) to it.second },
+                                        ),
+                                    confirm =
+                                        runBlocking { getString(Res.string.change) } to { state ->
+                                            val selected = state.selectOne?.getSelected()
+                                            textSizeLabels.firstOrNull { it.second == selected }?.first?.let {
+                                                sharedViewModel.setTextScale(it)
                                             }
                                         },
                                     dismiss = runBlocking { getString(Res.string.cancel) },
@@ -1437,6 +1478,22 @@ fun SettingScreen(
         }
         item(key = "playback") {
             SettingGroup(title = stringResource(Res.string.playback)) {
+                val autoPauseOnMute by sharedViewModel.getAutoPauseOnMute().collectAsStateWithLifecycle(false)
+                val resumeLongTracks by sharedViewModel.getResumeLongTracks().collectAsStateWithLifecycle(true)
+                SettingItem(
+                    title = stringResource(Res.string.resume_long_tracks),
+                    subtitle = stringResource(Res.string.resume_long_tracks_description),
+                    smallSubtitle = true,
+                    switch = (resumeLongTracks to { sharedViewModel.setResumeLongTracks(it) }),
+                )
+                if (getPlatform() == Platform.Android) {
+                    SettingItem(
+                        title = stringResource(Res.string.auto_pause_on_mute),
+                        subtitle = stringResource(Res.string.auto_pause_on_mute_description),
+                        smallSubtitle = true,
+                        switch = (autoPauseOnMute to { sharedViewModel.setAutoPauseOnMute(it) }),
+                    )
+                }
                 // Under Playback rather than Audio because that whole group sits inside an
                 // Android-only branch — "Open system equalizer" is an Android feature — and this
                 // one is on both platforms: mpv's `af` chain on Desktop, an AudioProcessor in the
@@ -2691,6 +2748,15 @@ fun SettingScreen(
                         uriHandler.openUri("https://syafril.pages.dev")
                     },
                 )
+                if (getPlatform() == Platform.Android) {
+                    SettingItem(
+                        title = stringResource(Res.string.open_youtube_links),
+                        subtitle = stringResource(Res.string.open_youtube_links_description),
+                        onClick = {
+                            openAppLinksSettings()
+                        },
+                    )
+                }
                 SettingItem(
                     title = stringResource(Res.string.support_developer),
                     subtitle = stringResource(Res.string.support_developer_subtitle),

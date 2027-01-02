@@ -2068,6 +2068,55 @@ class SharedViewModel(
         }
     }
 
+    fun getTextScale(): Flow<String> =
+        dataStoreManager.getString(KEY_TEXT_SCALE).map { it ?: TEXT_SCALE_DEFAULT }
+
+    fun setTextScale(scale: String) {
+        viewModelScope.launch {
+            dataStoreManager.putString(KEY_TEXT_SCALE, scale)
+        }
+    }
+
+    fun getAutoPauseOnMute(): Flow<Boolean> =
+        dataStoreManager.getString(KEY_AUTO_PAUSE_ON_MUTE).map { it == TRUE }
+
+    fun setAutoPauseOnMute(enabled: Boolean) {
+        viewModelScope.launch {
+            dataStoreManager.putString(KEY_AUTO_PAUSE_ON_MUTE, if (enabled) TRUE else FALSE)
+        }
+    }
+
+    fun getResumeLongTracks(): Flow<Boolean> =
+        dataStoreManager.getString(KEY_RESUME_LONG_TRACKS).map { it != FALSE }
+
+    fun setResumeLongTracks(enabled: Boolean) {
+        viewModelScope.launch {
+            dataStoreManager.putString(KEY_RESUME_LONG_TRACKS, if (enabled) TRUE else FALSE)
+        }
+    }
+
+    suspend fun getLongTrackProgress(videoId: String): Float? =
+        dataStoreManager.getString("$KEY_LONG_TRACK_PREFIX$videoId").first()?.toFloatOrNull()
+
+    fun saveLongTrackProgress(
+        videoId: String,
+        progress: Float?,
+    ) {
+        viewModelScope.launch {
+            dataStoreManager.putString("$KEY_LONG_TRACK_PREFIX$videoId", progress?.toString() ?: "")
+        }
+    }
+
+    companion object {
+        const val KEY_TEXT_SCALE = "hifi_text_scale"
+        const val TEXT_SCALE_SMALL = "small"
+        const val TEXT_SCALE_DEFAULT = "default"
+        const val TEXT_SCALE_LARGE = "large"
+        const val KEY_AUTO_PAUSE_ON_MUTE = "hifi_auto_pause_on_mute"
+        const val KEY_RESUME_LONG_TRACKS = "hifi_resume_long_tracks"
+        const val KEY_LONG_TRACK_PREFIX = "hifi_long_pos_"
+    }
+
     fun setCustomThemeColor(argbHex: String) {
         viewModelScope.launch {
             dataStoreManager.setCustomThemeColor(argbHex)

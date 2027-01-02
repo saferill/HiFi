@@ -52,7 +52,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogProperties
@@ -74,6 +76,7 @@ import com.hifi.music.expect.currentOrientation
 import com.hifi.music.expect.openUrl
 import com.hifi.music.expect.ui.layerBackdrop
 import com.hifi.music.expect.ui.rememberBackdrop
+import com.hifi.music.expect.ui.rememberDeviceVolumeController
 import com.hifi.music.extension.copy
 import com.hifi.music.ui.component.AppBottomNavigationBar
 import com.hifi.music.ui.component.AppNavigationRail
@@ -112,6 +115,7 @@ import com.hifi.music.utils.VersionManager
 import com.hifi.music.utils.isAppLinkAvailable
 import com.hifi.music.utils.libraryTabOf
 import com.hifi.music.viewModel.SharedViewModel
+import com.hifi.music.viewModel.UIEvent
 import com.mikepenz.markdown.m3.Markdown
 import com.mikepenz.markdown.m3.markdownTypography
 import dev.chrisbanes.haze.hazeSource
@@ -181,7 +185,55 @@ fun App(
     val themeMode by viewModel.getThemeMode().collectAsStateWithLifecycle(DataStoreManager.THEME_MODE_DARK)
     val themeColorSource by viewModel.getThemeColorSource().collectAsStateWithLifecycle(DataStoreManager.THEME_COLOR_DEFAULT)
     val customThemeColorHex by viewModel.getCustomThemeColor().collectAsStateWithLifecycle(DataStoreManager.DEFAULT_THEME_COLOR_HEX)
+    val textScale by viewModel.getTextScale().collectAsStateWithLifecycle(SharedViewModel.TEXT_SCALE_DEFAULT)
+    val autoPauseOnMute by viewModel.getAutoPauseOnMute().collectAsStateWithLifecycle(false)
+    val resumeLongTracks by viewModel.getResumeLongTracks().collectAsStateWithLifecycle(true)
+    val timeline by viewModel.timeline.collectAsStateWithLifecycle()
     val isOfficialBuild by viewModel.isOfficialBuild.collectAsStateWithLifecycle()
+
+    // Auto-pause playback when media volume drops to 0% (Android).
+    val volumeController = rememberDeviceVolumeController()
+    var lastVolumeFraction by remember { mutableStateOf(volumeController?.volumeFraction ?: 1f) }
+    val currentVolumeFraction = volumeController?.volumeFraction
+    LaunchedEffect(autoPauseOnMute, currentVolumeFraction) {
+        val vol = currentVolumeFraction ?: return@LaunchedEffect
+        if (autoPauseOnMute && lastVolumeFraction > 0f && vol == 0f && viewModel.controllerState.value.isPlaying) {
+            viewModel.onUIEvent(UIEvent.PlayPause)
+        }
+        lastVolumeFraction = vol
+    }
+
+    // Resume podcasts & long mixes (>= 10 min) where the user left off.
+    val currentMediaId = nowPlayingData?.mediaItem?.mediaId
+    var restoredMediaId by remember { mutableStateOf<String?>(null) }
+    var lastSavedSecond by remember { mutableStateOf(-1L) }
+    LaunchedEffect(resumeLongTracks, currentMediaId, timeline.current, timeline.total) {
+        if (!resumeLongTracks || currentMediaId.isNullOrBlank()) return@LaunchedEffect
+        val total = timeline.total
+        val current = timeline.current
+        if (total < 600_000L) return@LaunchedEffect // Only tracks >= 10 minutes
+        if (restoredMediaId != currentMediaId) {
+            restoredMediaId = currentMediaId
+            lastSavedSecond = -1L
+            if (current < 5_000L) {
+                val saved = viewModel.getLongTrackProgress(currentMediaId)
+                if (saved != null && saved in 0.02f..0.95f) {
+                    viewModel.onUIEvent(UIEvent.UpdateProgress(saved * 100f))
+                    return@LaunchedEffect
+                }
+            }
+        }
+        val currentSec = current / 1000L
+        if (current >= total - 15_000L) {
+            if (lastSavedSecond != 0L) {
+                lastSavedSecond = 0L
+                viewModel.saveLongTrackProgress(currentMediaId, null)
+            }
+        } else if (current > 15_000L && kotlin.math.abs(currentSec - lastSavedSecond) >= 10L) {
+            lastSavedSecond = currentSec
+            viewModel.saveLongTrackProgress(currentMediaId, (current.toFloat() / total.toFloat()).coerceIn(0f, 1f))
+        }
+    }
     // MiniPlayer visibility: derived, never stored.
     //
     // This used to be a rememberSaveable Boolean written by a LaunchedEffect. Two things went
@@ -496,14 +548,25 @@ fun App(
     val isTablet = windowSize.isWidthAtLeastBreakpoint(WIDTH_DP_MEDIUM_LOWER_BOUND)
     val isTabletLandscape = isTablet && currentOrientation() == Orientation.LANDSCAPE
 
-    AppTheme(
-        themeMode = themeMode,
-        themeColorSource = themeColorSource,
-        customThemeColor = parseThemeColorHex(customThemeColorHex),
-        // Desktop is unconditionally true — the liquid-glass setting row is Android-only, and the
-        // Desktop capsule player is glass by design. Same rule as MiniPlayer's useGlassSurface.
-        liquidGlassEnabled = isLiquidGlassEnabled == TRUE || getPlatform() == Platform.Desktop,
+    val baseDensity = LocalDensity.current
+    val fontScaleMultiplier =
+        when (textScale) {
+            SharedViewModel.TEXT_SCALE_SMALL -> 0.90f
+            SharedViewModel.TEXT_SCALE_LARGE -> 1.15f
+            else -> 1.0f
+        }
+
+    CompositionLocalProvider(
+        LocalDensity provides Density(baseDensity.density, baseDensity.fontScale * fontScaleMultiplier),
     ) {
+        AppTheme(
+            themeMode = themeMode,
+            themeColorSource = themeColorSource,
+            customThemeColor = parseThemeColorHex(customThemeColorHex),
+            // Desktop is unconditionally true — the liquid-glass setting row is Android-only, and the
+            // Desktop capsule player is glass by design. Same rule as MiniPlayer's useGlassSurface.
+            liquidGlassEnabled = isLiquidGlassEnabled == TRUE || getPlatform() == Platform.Desktop,
+        ) {
         // Allow HiFi build to run freely without official build restrictions
 //        if (!isOfficialBuild) {
 //            UnofficialBuildScreen()
@@ -1064,5 +1127,6 @@ fun App(
                 }
             },
         )
+        }
     }
 }
